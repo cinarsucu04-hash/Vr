@@ -190,7 +190,7 @@ button:active{transform:scale(.95)}
 <!-- ebeveyn: iki göz -->
 <div class="eye" id="eL"><div class="view" id="vL"><video id="camL" playsinline muted></video><iframe id="fL" allow="autoplay; encrypted-media; fullscreen"></iframe></div></div>
 <div class="eye" id="eR"><div class="view" id="vR"><video id="camR" playsinline muted></video><iframe id="fR" allow="autoplay; encrypted-media; fullscreen"></iframe></div></div>
-<div id="tools"><button id="bMode">Tek ekran</button><button id="bDm">Derinlik −</button><button id="bDp">Derinlik +</button><button id="bBring">Pencereleri getir</button><button id="bFs">Tam ekran</button></div>
+<div id="tools"><button id="bMode">Tek ekran</button><button id="bDm">Derinlik −</button><button id="bDp">Derinlik +</button><button id="bBring">Pencereleri getir</button><button id="bFs">Tam ekran</button><button id="bDepth">El derinliği: Açık</button></div>
 <div id="pst"></div>
 <div id="start">
   <h1>VR gözlük modu</h1>
@@ -269,7 +269,7 @@ const APPS={
 };
 let MONO=false;
 const baseW=()=>MONO?Math.min(innerWidth*.34,innerHeight*.95):Math.min(innerWidth*.62,innerHeight*.95);
-let OX=0,OY=0;const HFOV=62;
+let OX=0,OY=0,DEPTH=true;const HFOV=62;
 function place(w){const W=innerWidth,H=innerHeight;
   w.el.style.left=(w.x-OX)*W+'px';w.el.style.top=(w.y-OY)*H+'px';
   w.el.style.setProperty('--ry',(w.a.browser?0:clamp((.5-(w.x-OX))*36,-16,16))+'deg')}
@@ -467,7 +467,7 @@ function pinchStart(h){
   const rvEl=u.el&&u.el.closest('.rv');
   if(rvEl){h.rv={el:rvEl,x0:h.x,y0:h.y,ly:h.y,moved:false};return}
   if(u.sc){h.scroll=u.sc;h.ly=h.y;return}
-  if(u.win){h.grab=u.win;h.off={dx:(u.win.x-OX)*innerWidth-h.x,dy:(u.win.y-OY)*innerHeight-h.y}}
+  if(u.win){h.grab=u.win;h.sz0=h.sz;h.s0=u.win.s;h.off={dx:(u.win.x-OX)*innerWidth-h.x,dy:(u.win.y-OY)*innerHeight-h.y}}
 }
 const CONN=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const oc=document.createElement('canvas'),ox=oc.getContext('2d');
@@ -512,9 +512,10 @@ function updateHands(){
       w.x=(g[0].x+g[1].x)/2/innerWidth+OX;w.y=(g[0].y+g[1].y)/2/innerHeight+OY;
       layout(w);
     }else if(g.length===1){
-      if(w.two){w.two=null;g[0].off={dx:(w.x-OX)*innerWidth-g[0].x,dy:(w.y-OY)*innerHeight-g[0].y}}
+      if(w.two){w.two=null;g[0].off={dx:(w.x-OX)*innerWidth-g[0].x,dy:(w.y-OY)*innerHeight-g[0].y};g[0].sz0=g[0].sz;g[0].s0=w.s}
       w.x=(g[0].x+g[0].off.dx)/innerWidth+OX;
       w.y=(g[0].y+g[0].off.dy)/innerHeight+OY;
+      if(DEPTH&&g[0].sz0&&g[0].sz)w.s=clamp(g[0].s0*Math.pow(g[0].sz/g[0].sz0,1.3),.4,2.4);
       layout(w);
     }else w.two=null;
     w.el.classList.toggle('grab',g.length>0);
@@ -555,12 +556,13 @@ addEventListener('message',e=>{
   if(d.type==='frame'){rframe(d.url);return}
   if(d.type==='rmeta'){rmeta(d.m);return}
   if(d.type==='hands'){
+    DEPTH=d.depth!==false;
     if(d.head){const nx=d.head.yaw/HFOV,ny=-d.head.pitch/(HFOV*innerHeight/innerWidth);
       if(nx!==OX||ny!==OY){OX=nx;OY=ny;wins.forEach(place)}}
     const W=innerWidth,H=innerHeight,seen=new Set();
     for(const o of d.list){
       seen.add(o.k);let h=hands[o.k];if(!h)h=hands[o.k]={was:false};
-      h.x=o.x*W;h.y=o.y*H;h.pinch=o.pinch;h.dead=false;
+      h.x=o.x*W;h.y=o.y*H;h.pinch=o.pinch;h.sz=o.sz;h.dead=false;
       h.pts=o.pts.map(p=>[p[0]*W,p[1]*H]);
     }
     for(const k in hands)if(k[0]==='h'&&!seen.has(k)){hands[k].pinch=false;hands[k].dead=true}
@@ -602,6 +604,7 @@ function connectRB(){
   ws.onclose=()=>{msg('Sunucuya bağlanılamadı. Sayfayı server.js çalışan adresten aç (ya da ?server=adres ekle).');clearTimeout(wsT);wsT=setTimeout(connectRB,4000)};
 }
 setTimeout(connectRB,1200);
+$('bDepth').onclick=()=>{DEPTH=!DEPTH;$('bDepth').textContent='El derinliği: '+(DEPTH?'Açık':'Kapalı')};
 $('bFs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}}catch(_){}};
 $('bBring').onclick=()=>{hy0=null;send({type:'bring'})};
 $('bMode').onclick=()=>{stereo=!stereo;applyMode()};
@@ -621,6 +624,7 @@ function onOri(e){
   HEAD.yaw+=d*.35;HEAD.yaw=((HEAD.yaw%360)+540)%360-180;
   HEAD.pitch+=(pitch-hp0-HEAD.pitch)*.35;
 }
+let DEPTH=true;
 const hs={};
 async function loadHands(){
   pst.textContent='El modeli yükleniyor…';
@@ -648,6 +652,7 @@ function detect(){
     const px=(pts[4][0]+pts[8][0])/2,py=(pts[4][1]+pts[8][1])/2;
     let h=hs[k];if(!h)h=hs[k]={x:px,y:py,pinch:false};
     h.x+=(px-h.x)*.55;h.y+=(py-h.y)*.55;h.pts=pts;
+    {const sz=(f(lm[0],lm[9])+f(lm[5],lm[17]))/vx;h.sz=h.sz?h.sz+(sz-h.sz)*.4:sz}
     if(!h.pinch&&ratio<.28)h.pinch=true;else if(h.pinch&&ratio>.42)h.pinch=false;
   });
   for(const k in hs)if(!seen.has(k))delete hs[k];
@@ -655,7 +660,7 @@ function detect(){
 }
 function loop(){
   detect();
-  send({type:'hands',head:HEAD,list:Object.entries(hs).map(([k,h])=>({k,x:h.x,y:h.y,pinch:h.pinch,pts:h.pts}))});
+  send({type:'hands',head:HEAD,depth:DEPTH,list:Object.entries(hs).map(([k,h])=>({k,x:h.x,y:h.y,pinch:h.pinch,pts:h.pts,sz:h.sz}))});
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
