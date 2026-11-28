@@ -142,13 +142,55 @@ html:not(.child) #env,html:not(.child) #stage,html:not(.child) #hand,html:not(.c
 .dk svg{width:26px;height:26px}.dk span{display:none}
 .dk.hover{outline:3px solid #9fe0ff;transform:scale(1.12)}
 .chip{background:#ffffff14;border-radius:999px}
+
+/* ===== Görünüm cilası (mantık değişmedi) ===== */
+button{transition:background .15s,transform .1s,box-shadow .15s,outline-color .15s;cursor:pointer}
+button:active{transform:scale(.95)}
+.win{animation:pop .3s ease-out both}
+@keyframes pop{from{opacity:0;scale:.9}}
+.win:not(.br):not(.isdock){background:linear-gradient(160deg,#171a2bf0,#0a0c14f5);border:1px solid #ffffff26;border-radius:26px;box-shadow:0 30px 70px #000c,0 0 0 1px #0007,inset 0 1px 0 #ffffff1c}
+.win.hover{border-color:#8fb4ff99}
+.win.grab{border-color:#6fe0ff;box-shadow:0 30px 80px #000c,0 0 44px #4fc3ff66}
+.tb{background:linear-gradient(#ffffff14,#ffffff05);border-bottom:1px solid #ffffff14}
+.tb b{font-size:15px;letter-spacing:.4px}
+.tb button{background:#ffffff16;border-radius:50%;width:32px;min-width:32px;padding:0}
+.tb button:hover,.tools button:hover{background:#ffffff2a}
+.tb .x,.win.br .tools .x{background:linear-gradient(#f0556a,#c2385a)}
+.win.br .tools button[data-act=full]{font-size:15px}
+.tile{background:linear-gradient(160deg,#262c5c,#161a3b);border:1px solid #ffffff16;border-radius:18px;box-shadow:0 4px 12px #0006}
+.tile.on,.list button.on{background:linear-gradient(160deg,#5a87ff,#2f55c9)}
+.list button,.res{background:linear-gradient(160deg,#20254f,#151936);border:1px solid #ffffff12;border-radius:16px}
+.q{background:#ffffff12;color:#f2f4ff;border:1px solid #ffffff24;border-radius:999px;box-shadow:inset 0 2px 8px #0006}
+.q.empty{color:#8f96c4}.q.act{border-color:#6fe0ff;outline:0;box-shadow:0 0 0 3px #6fe0ff55,inset 0 2px 8px #0006}
+.row button,.rbt button{background:linear-gradient(160deg,#4a7bff,#2f55c9);border-radius:999px;box-shadow:0 3px 10px #0005}
+.rbt button.on,.row button.on{background:linear-gradient(160deg,#10c98a,#00a86b)}
+.home h2{background:linear-gradient(90deg,#8fb4ff,#6ef0d0);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.sc button{background:linear-gradient(160deg,#262c5c,#161a3b);border:1px solid #ffffff16;border-radius:20px}
+.gm{background:linear-gradient(160deg,#1b2038,#10131f);border:1px solid #ffffff14;border-radius:18px;transition:transform .15s}
+.gm:hover{transform:translateY(-2px)}
+.gm button{background:linear-gradient(90deg,#00b377,#00d68f);color:#04170f;border-radius:999px}
+.kb button{background:linear-gradient(#3b4484,#2a3166);border-radius:12px;box-shadow:0 3px 0 #131a42}
+.kb button:active{transform:translateY(2px);box-shadow:0 1px 0 #131a42}
+.conf{backdrop-filter:blur(12px);background:#0a0d20ee}
+.conf button{border-radius:999px}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:#ffffff33;border-radius:9px}
+.pill i{background:linear-gradient(90deg,#ffffffcc,#fff);box-shadow:0 0 12px #ffffff66}
+.rv{border-radius:0 0 22px 22px}
+.c{box-shadow:0 0 14px #fff9}.c.p{box-shadow:0 0 20px #6fe0ff}
+.chip{border:1px solid #ffffff14}
+#tools{opacity:.9;gap:8px}
+#tools button{background:#12141ccc;backdrop-filter:blur(10px);border:1px solid #ffffff26;border-radius:999px;padding:7px 14px}
+#pst{background:#12141ccc;border:1px solid #ffffff20;border-radius:999px;padding:4px 14px}
+#start{background:radial-gradient(600px 380px at 50% 28%,#3a2a8c,transparent),radial-gradient(500px 300px at 80% 90%,#0b6b6e55,transparent),#05060f}
+#start h1{background:linear-gradient(90deg,#9db8ff,#7cf0d4);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;letter-spacing:.5px}
+#go{box-shadow:0 8px 30px #7c5cff66;border-radius:999px;padding:15px 30px;font-size:16px}
 </style>
 </head>
 <body>
 <!-- ebeveyn: iki göz -->
 <div class="eye" id="eL"><div class="view" id="vL"><video id="camL" playsinline muted></video><iframe id="fL" allow="autoplay; encrypted-media; fullscreen"></iframe></div></div>
 <div class="eye" id="eR"><div class="view" id="vR"><video id="camR" playsinline muted></video><iframe id="fR" allow="autoplay; encrypted-media; fullscreen"></iframe></div></div>
-<div id="tools"><button id="bMode">Tek ekran</button><button id="bDm">Derinlik −</button><button id="bDp">Derinlik +</button><button id="bBring">Pencereleri getir</button></div>
+<div id="tools"><button id="bMode">Tek ekran</button><button id="bDm">Derinlik −</button><button id="bDp">Derinlik +</button><button id="bBring">Pencereleri getir</button><button id="bFs">Tam ekran</button></div>
 <div id="pst"></div>
 <div id="start">
   <h1>VR gözlük modu</h1>
@@ -242,9 +284,9 @@ function openWin(key,custom){
   if(ex){ex.el.style.zIndex=++z;return ex}
   const a=APPS[key];
   const el=document.createElement('div');el.className='win';
-  const chromeHtml=`<div class="chrome"><div class="tools"><button data-act="back">‹</button><button data-act="noop">›</button><button data-act="reload">⟳</button><div class="tab"><i style="background:${a.fav||'#888'}"></i><span>${a.title}</span></div><div class="adr">${a.browser||''}</div><button data-act="minus">−</button><button data-act="plus">+</button><button class="x" data-act="close">✕</button></div></div>
+  const chromeHtml=`<div class="chrome"><div class="tools"><button data-act="back">‹</button><button data-act="noop">›</button><button data-act="reload">⟳</button><div class="tab"><i style="background:${a.fav||'#888'}"></i><span>${a.title}</span></div><div class="adr">${a.browser||''}</div><button data-act="minus">−</button><button data-act="plus">+</button><button data-act="full" title="Tam ekran">⤢</button><button class="x" data-act="close">✕</button></div></div>
   `;
-  const tbHtml=a.tb===false?'':a.browser?chromeHtml:`<div class="tb"><b>${a.title}</b><button data-act="minus">−</button><button data-act="plus">+</button><button class="x" data-act="close">✕</button></div>`;
+  const tbHtml=a.tb===false?'':a.browser?chromeHtml:`<div class="tb"><b>${a.title}</b><button data-act="minus">−</button><button data-act="plus">+</button><button data-act="full" title="Tam ekran">⤢</button><button class="x" data-act="close">✕</button></div>`;
   el.innerHTML=`${tbHtml}<div class="body">${a.html()}<div class="conf"><span>Pencere kapatılsın mı?</span><div><button class="ok" data-act="yes">✓ Onayla</button><button class="no" data-act="no">✕ İptal</button></div></div></div>${a.nopill?'':'<div class="pill"><i></i></div>'}${a.dock?'':'<div class="rz"></div>'}`;
   if(a.dock)el.classList.add('isdock');
   if(a.browser)el.classList.add('br');
@@ -367,6 +409,11 @@ function act(btn,win){
   }
   if(!win)return;
   if(a==='plus'){win.s=clamp(win.s*1.15,.4,2.4);layout(win)}
+  else if(win&&a==='full'){
+    if(win.fullSave){const f=win.fullSave;win.fullSave=null;win.s=f.s;win.x=f.x;win.y=f.y}
+    else{win.fullSave={s:win.s,x:win.x,y:win.y};const q=win.a,base=baseW()*q.wm,ex=(q.browser?58:42)+(q.nopill?0:(q.browser?24:20));
+      win.s=Math.min(innerWidth*.96/base,(innerHeight*.94-ex)/(base*q.ar));win.x=.5+OX;win.y=.5+OY}
+    layout(win);win.el.style.zIndex=++z}
   else if(win&&win.type==='rb'&&['back','reload','scrollup','scrolldown','rgo','rkb','rzi','rzo'].includes(a)){
     if(a==='back')rsend({t:'back'});else if(a==='reload')rsend({t:'reload'});
     else if(a==='scrollup')rsend({t:'wheel',dy:-300});else if(a==='scrolldown')rsend({t:'wheel',dy:300});
@@ -555,6 +602,7 @@ function connectRB(){
   ws.onclose=()=>{msg('Sunucuya bağlanılamadı. Sayfayı server.js çalışan adresten aç (ya da ?server=adres ekle).');clearTimeout(wsT);wsT=setTimeout(connectRB,4000)};
 }
 setTimeout(connectRB,1200);
+$('bFs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}}catch(_){}};
 $('bBring').onclick=()=>{hy0=null;send({type:'bring'})};
 $('bMode').onclick=()=>{stereo=!stereo;applyMode()};
 $('bDm').onclick=()=>{disp=Math.max(0,disp-2);applyMode()};
