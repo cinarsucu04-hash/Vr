@@ -126,13 +126,29 @@ html:not(.child) #env,html:not(.child) #stage,html:not(.child) #hand,html:not(.c
 .rv img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .rv .st{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#9aa0c8;font-size:15px}
 .row button.on{background:#00a86b}
+.rbt{flex:none;display:flex;gap:6px;padding:6px;align-items:center}
+.rbt .q{margin:0;flex:1;min-height:32px;padding:4px 12px;font-size:14px;border-radius:999px;overflow:hidden;white-space:nowrap}
+.rbt button{height:32px;padding:0 12px;background:#2f55c9;font-weight:600;font-size:13px;border-radius:999px}
+.rbt button.on{background:#00a86b}
+.rbt button.hover{outline:3px solid #9fe0ff}
+.win{transform:translate(-50%,-50%) perspective(1200px) rotateY(var(--ry,0deg))}
+.rz{position:absolute;right:5px;bottom:5px;width:30px;height:30px;border-right:5px solid #ffffffb0;border-bottom:5px solid #ffffffb0;border-radius:0 0 16px 0;z-index:6;touch-action:none;filter:drop-shadow(0 2px 6px #000a)}
+.rz.hover{border-color:#6fe0ff;width:38px;height:38px}
+.rip{position:fixed;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid #6fe0ff;pointer-events:none;z-index:9999;animation:rip .45s ease-out forwards}
+@keyframes rip{to{transform:scale(3.4);opacity:0}}
+.win.isdock{background:#14161ecc;backdrop-filter:blur(18px);border:1px solid #ffffff26;box-shadow:0 12px 34px #000b}
+.dock{gap:8px;padding:6px 12px;background:none}
+.dk{width:46px;height:46px;min-width:46px;border-radius:50%;padding:0;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#4a5080,#1d2138);box-shadow:inset 0 1px 0 #ffffff30,0 2px 8px #0008}
+.dk svg{width:26px;height:26px}.dk span{display:none}
+.dk.hover{outline:3px solid #9fe0ff;transform:scale(1.12)}
+.chip{background:#ffffff14;border-radius:999px}
 </style>
 </head>
 <body>
 <!-- ebeveyn: iki göz -->
 <div class="eye" id="eL"><div class="view" id="vL"><video id="camL" playsinline muted></video><iframe id="fL" allow="autoplay; encrypted-media; fullscreen"></iframe></div></div>
 <div class="eye" id="eR"><div class="view" id="vR"><video id="camR" playsinline muted></video><iframe id="fR" allow="autoplay; encrypted-media; fullscreen"></iframe></div></div>
-<div id="tools"><button id="bMode">Tek ekran</button><button id="bDm">Derinlik −</button><button id="bDp">Derinlik +</button></div>
+<div id="tools"><button id="bMode">Tek ekran</button><button id="bDm">Derinlik −</button><button id="bDp">Derinlik +</button><button id="bBring">Pencereleri getir</button></div>
 <div id="pst"></div>
 <div id="start">
   <h1>VR gözlük modu</h1>
@@ -191,9 +207,8 @@ const clock=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+
 const APPS={
  dock:{title:'',tb:false,nopill:true,dock:true,wm:1.45,ar:.1,x:.5,y:.9,s:1,html:()=>`<div class="dock"><div class="chip"><span class="clk">${clock()}</span><span>📶</span><span>🔋</span></div>
    ${dk('open:chrome','chrome','Chrome')}${dk('open:yt','yt','YouTube')}${dk('open:play','play','Play Store')}${dk('open:kb','kb','Klavye')}${dk('open:env','env','Ortam')}${dk('reset','reset','Sıfırla')}</div>`},
- chrome:{title:'Yeni sekme',type:'rb',browser:'google.com',fav:'#4285f4',wm:1.3,ar:.62,x:.5,y:.4,s:1,html:()=>`
-   <div class="q empty" data-act="focus">Adres yaz veya ara…</div>
-   <div class="row"><button data-act="rgo">Git</button><button data-act="rkb" id="rkb">⌨ Sayfaya yaz</button><button data-act="scrollup">▲</button><button data-act="scrolldown">▼</button></div>
+ chrome:{title:'Yeni sekme',type:'rb',browser:'google.com',fav:'#4285f4',wm:1.55,ar:.6,x:.5,y:.4,s:1,html:()=>`
+   <div class="rbt"><div class="q empty" data-act="focus">Adres yaz veya ara…</div><button data-act="rgo">Git</button><button data-act="rkb" id="rkb">⌨ Sayfa</button><button data-act="rzo">🔍−</button><button data-act="rzi">🔍+</button></div>
    <div class="rv"><img alt=""><div class="st">Sunucuya bağlanılıyor…</div></div>`},
  play:{title:'Google Play',type:'play',browser:'play.google.com/store',fav:'#00c27a',wm:1.3,ar:.62,x:.5,y:.4,s:1,html:()=>`
    <div class="q empty" data-act="focus">Oyun veya uygulama ara…</div>
@@ -212,10 +227,14 @@ const APPS={
 };
 let MONO=false;
 const baseW=()=>MONO?Math.min(innerWidth*.34,innerHeight*.95):Math.min(innerWidth*.62,innerHeight*.95);
+let OX=0,OY=0;const HFOV=62;
+function place(w){const W=innerWidth,H=innerHeight;
+  w.el.style.left=(w.x-OX)*W+'px';w.el.style.top=(w.y-OY)*H+'px';
+  w.el.style.setProperty('--ry',(w.a.browser?0:clamp((.5-(w.x-OX))*36,-16,16))+'deg')}
 function layout(w){
   const a=w.a,bw=baseW()*w.s*a.wm,tb=a.tb===false?0:(a.browser?58:42);
   w.el.style.width=bw+'px';w.el.style.height=(bw*a.ar+tb+(a.nopill?0:(a.browser?24:20)))+'px';
-  w.el.style.left=w.x*innerWidth+'px';w.el.style.top=w.y*innerHeight+'px';
+  place(w);
   w.el.style.setProperty('--kh',Math.max(26,Math.min(52,bw/17))+'px');
 }
 function openWin(key,custom){
@@ -226,11 +245,11 @@ function openWin(key,custom){
   const chromeHtml=`<div class="chrome"><div class="tools"><button data-act="back">‹</button><button data-act="noop">›</button><button data-act="reload">⟳</button><div class="tab"><i style="background:${a.fav||'#888'}"></i><span>${a.title}</span></div><div class="adr">${a.browser||''}</div><button data-act="minus">−</button><button data-act="plus">+</button><button class="x" data-act="close">✕</button></div></div>
   `;
   const tbHtml=a.tb===false?'':a.browser?chromeHtml:`<div class="tb"><b>${a.title}</b><button data-act="minus">−</button><button data-act="plus">+</button><button class="x" data-act="close">✕</button></div>`;
-  el.innerHTML=`${tbHtml}<div class="body">${a.html()}<div class="conf"><span>Pencere kapatılsın mı?</span><div><button class="ok" data-act="yes">✓ Onayla</button><button class="no" data-act="no">✕ İptal</button></div></div></div>${a.nopill?'':'<div class="pill"><i></i></div>'}`;
+  el.innerHTML=`${tbHtml}<div class="body">${a.html()}<div class="conf"><span>Pencere kapatılsın mı?</span><div><button class="ok" data-act="yes">✓ Onayla</button><button class="no" data-act="no">✕ İptal</button></div></div></div>${a.nopill?'':'<div class="pill"><i></i></div>'}${a.dock?'':'<div class="rz"></div>'}`;
   if(a.dock)el.classList.add('isdock');
   if(a.browser)el.classList.add('br');
   el.style.zIndex=++z;
-  const w={key,a,el,x:a.x,y:a.y,s:a.s,q:'',hist:[],type:a.type};
+  const w={key,a,el,x:a.x+OX,y:a.y+OY,s:a.s,q:'',hist:[],type:a.type};
   el._w=w;wins.push(w);stage.append(el);layout(w);
   if(w.type==='yt')ytLoad(w,VIDS[0][1],false);
   if(w.type==='wiki'){w.last=el.querySelector('.scroll').innerHTML}
@@ -320,10 +339,7 @@ function rmap(rv,x,y){const r=rv.getBoundingClientRect(),im=rv.querySelector('im
   const iw=im.naturalWidth||1100,ih=im.naturalHeight||620,k=Math.min(r.width/iw,r.height/ih);
   const ox=r.left+(r.width-iw*k)/2,oy=r.top+(r.height-ih*k)/2;
   return {x:Math.max(0,Math.min(iw,(x-ox)/k)),y:Math.max(0,Math.min(ih,(y-oy)/k))}}
-let prevUrl=null;
-function rframe(buf){const u=URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}));
-  document.querySelectorAll('.rv').forEach(v=>{const im=v.querySelector('img'),st=v.querySelector('.st');if(st)st.remove();im.src=u});
-  if(prevUrl)URL.revokeObjectURL(prevUrl);prevUrl=u}
+function rframe(u){document.querySelectorAll('.rv').forEach(v=>{const st=v.querySelector('.st');if(st)st.remove();v.querySelector('img').src=u})}
 function rmeta(m){for(const w of wins)if(w.type==='rb'){
   if(m.status){const st=w.el.querySelector('.rv .st');if(st)st.textContent=m.status}
   if(m.url){setAdr(w,m.url.replace(/^https?:\/\//,''));const t=w.el.querySelector('.tab span');if(t)t.textContent=m.title||m.url}}}
@@ -351,10 +367,10 @@ function act(btn,win){
   }
   if(!win)return;
   if(a==='plus'){win.s=clamp(win.s*1.15,.4,2.4);layout(win)}
-  else if(win&&win.type==='rb'&&['back','reload','scrollup','scrolldown','rgo','rkb'].includes(a)){
+  else if(win&&win.type==='rb'&&['back','reload','scrollup','scrolldown','rgo','rkb','rzi','rzo'].includes(a)){
     if(a==='back')rsend({t:'back'});else if(a==='reload')rsend({t:'reload'});
     else if(a==='scrollup')rsend({t:'wheel',dy:-300});else if(a==='scrolldown')rsend({t:'wheel',dy:300});
-    else if(a==='rgo')rgo(win);
+    else if(a==='rgo')rgo(win);else if(a==='rzi')rsend({t:'zoom',d:.15});else if(a==='rzo')rsend({t:'zoom',d:-.15});
     else{win.kbPage=!win.kbPage;btn.classList.toggle('on',win.kbPage);renderQ(win);focusWin(win)}
   }
   else if(a==='minus'){win.s=clamp(win.s/1.15,.4,2.4);layout(win)}
@@ -389,7 +405,9 @@ function under(x,y){
   if(!el)return {};
   return {el,btn:el.closest('[data-act]'),win:(el.closest('.win')||{})._w,sc:el.closest('.scroll')};
 }
+function ripple(x,y){const d=document.createElement('div');d.className='rip';d.style.left=x+'px';d.style.top=y+'px';document.body.append(d);setTimeout(()=>d.remove(),450);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
 function pinchStart(h){
+  ripple(h.x,h.y);
   const u=under(h.x,h.y);
   const now=performance.now();
   if(u.btn){
@@ -397,23 +415,33 @@ function pinchStart(h){
     return;
   }
   if(u.win)u.win.el.style.zIndex=++z;
+  const rzE=u.el&&u.el.closest('.rz');
+  if(rzE&&u.win){const cx=(u.win.x-OX)*innerWidth,cy=(u.win.y-OY)*innerHeight;h.rz={win:u.win,d0:Math.max(Math.hypot(h.x-cx,h.y-cy),40),s0:u.win.s};u.win.el.style.zIndex=++z;return}
   const rvEl=u.el&&u.el.closest('.rv');
   if(rvEl){h.rv={el:rvEl,x0:h.x,y0:h.y,ly:h.y,moved:false};return}
   if(u.sc){h.scroll=u.sc;h.ly=h.y;return}
-  if(u.win){h.grab=u.win;h.off={dx:u.win.x*innerWidth-h.x,dy:u.win.y*innerHeight-h.y}}
+  if(u.win){h.grab=u.win;h.off={dx:(u.win.x-OX)*innerWidth-h.x,dy:(u.win.y-OY)*innerHeight-h.y}}
 }
 const CONN=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const oc=document.createElement('canvas'),ox=oc.getContext('2d');
+const FING=[[0,1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]];
 function drawHands(hs){
   hx.clearRect(0,0,hc.width,hc.height);
   if(!showHand)return;
-  hx.lineCap='round';hx.lineJoin='round';
+  if(oc.width!==hc.width||oc.height!==hc.height){oc.width=hc.width;oc.height=hc.height}
+  const lw=Math.max(18,Math.min(hc.width,hc.height)*.05);
   for(const h of hs){
-    if(!h.pts)continue;
-    hx.shadowColor='#4fc3ff';hx.shadowBlur=14;
-    hx.strokeStyle=h.pinch?'#b9f6ff':'#8fd3ff';hx.lineWidth=4;
-    hx.beginPath();
-    for(const [a,b] of CONN){hx.moveTo(h.pts[a][0],h.pts[a][1]);hx.lineTo(h.pts[b][0],h.pts[b][1])}
-    hx.stroke();
+    if(!h.pts)continue;const P=h.pts;
+    ox.clearRect(0,0,oc.width,oc.height);ox.lineCap=ox.lineJoin='round';
+    const shape=w=>{ox.lineWidth=w;
+      for(const f of FING){ox.beginPath();f.forEach((i,k)=>k?ox.lineTo(P[i][0],P[i][1]):ox.moveTo(P[i][0],P[i][1]));ox.stroke()}
+      ox.beginPath();[0,1,5,9,13,17].forEach((i,k)=>k?ox.lineTo(P[i][0],P[i][1]):ox.moveTo(P[i][0],P[i][1]));ox.closePath();ox.fill();ox.stroke()};
+    ox.globalCompositeOperation='source-over';
+    ox.strokeStyle=ox.fillStyle=h.pinch?'#d4fff2':'#4dffa6';
+    shape(lw);
+    ox.globalCompositeOperation='destination-out';ox.strokeStyle=ox.fillStyle='#000';
+    shape(lw-7);
+    hx.shadowColor='#2dff9a';hx.shadowBlur=20;hx.drawImage(oc,0,0);
   }
   hx.shadowBlur=0;
 }
@@ -421,9 +449,10 @@ function updateHands(){
   const hs=Object.values(hands);
   for(const h of hs){
     if(h.pinch&&!h.was)pinchStart(h);
+    if(h.rz&&h.pinch){const w=h.rz.win,d=Math.hypot(h.x-(w.x-OX)*innerWidth,h.y-(w.y-OY)*innerHeight);w.s=clamp(h.rz.s0*d/h.rz.d0,.4,2.4);layout(w)}
     if(h.rv&&h.pinch){if(Math.hypot(h.x-h.rv.x0,h.y-h.rv.y0)>26)h.rv.moved=true;
       if(h.rv.moved){const d=h.rv.ly-h.y;if(Math.abs(d)>3){rsend({t:'wheel',dy:d*2.2});h.rv.ly=h.y}}}
-    if(!h.pinch&&h.was){if(h.rv&&!h.rv.moved){const p=rmap(h.rv.el,h.rv.x0,h.rv.y0);rsend({t:'click',x:p.x,y:p.y})}h.rv=null;h.grab=null;h.scroll=null}
+    if(!h.pinch&&h.was){if(h.rv&&!h.rv.moved){const p=rmap(h.rv.el,h.rv.x0,h.rv.y0);rsend({t:'click',x:p.x,y:p.y})}h.rv=null;h.rz=null;h.grab=null;h.scroll=null}
     h.was=h.pinch;
     if(h.scroll&&h.pinch){h.scroll.scrollTop+=h.ly-h.y;h.ly=h.y}
   }
@@ -433,12 +462,12 @@ function updateHands(){
       const d=Math.hypot(g[0].x-g[1].x,g[0].y-g[1].y);
       if(!w.two)w.two={d:Math.max(d,1),s:w.s};
       w.s=clamp(w.two.s*d/w.two.d,.4,2.4);
-      w.x=(g[0].x+g[1].x)/2/innerWidth;w.y=(g[0].y+g[1].y)/2/innerHeight;
+      w.x=(g[0].x+g[1].x)/2/innerWidth+OX;w.y=(g[0].y+g[1].y)/2/innerHeight+OY;
       layout(w);
     }else if(g.length===1){
-      if(w.two){w.two=null;g[0].off={dx:w.x*innerWidth-g[0].x,dy:w.y*innerHeight-g[0].y}}
-      w.x=clamp((g[0].x+g[0].off.dx)/innerWidth,.05,.95);
-      w.y=clamp((g[0].y+g[0].off.dy)/innerHeight,.1,.9);
+      if(w.two){w.two=null;g[0].off={dx:(w.x-OX)*innerWidth-g[0].x,dy:(w.y-OY)*innerHeight-g[0].y}}
+      w.x=(g[0].x+g[0].off.dx)/innerWidth+OX;
+      w.y=(g[0].y+g[0].off.dy)/innerHeight+OY;
       layout(w);
     }else w.two=null;
     w.el.classList.toggle('grab',g.length>0);
@@ -447,6 +476,7 @@ function updateHands(){
   cur.innerHTML='';
   for(const h of hs){
     const u=under(h.x,h.y);
+    const rzH=u.el&&u.el.closest('.rz');if(rzH)rzH.classList.add('hover');
     if(u.btn)u.btn.classList.add('hover');else if(u.win)u.win.el.classList.add('hover');
     const c=document.createElement('div');c.className='c'+(h.pinch?' p':'');
     c.style.left=h.x+'px';c.style.top=h.y+'px';cur.append(c);
@@ -457,10 +487,13 @@ function updateHands(){
 
 /* ---------- Test yedeği: başlık çubuğu / çubuk ile sürükle ---------- */
 stage.addEventListener('pointerdown',e=>{
+  const rzB=e.target.closest('.rz');
+  if(rzB){const win=rzB.closest('.win')._w;rzB.setPointerCapture(e.pointerId);win.el.style.zIndex=++z;
+    hands['p'+e.pointerId]={x:e.clientX,y:e.clientY,pinch:true,was:true,rz:{win,d0:Math.max(Math.hypot(e.clientX-(win.x-OX)*innerWidth,e.clientY-(win.y-OY)*innerHeight),40),s0:win.s}};return}
   const t=e.target.closest('.tb,.pill,.tabs,.chrome');if(!t||e.target.closest('button'))return;
   t.setPointerCapture(e.pointerId);
   const win=t.closest('.win')._w;win.el.style.zIndex=++z;
-  hands['p'+e.pointerId]={x:e.clientX,y:e.clientY,pinch:true,was:true,grab:win,off:{dx:win.x*innerWidth-e.clientX,dy:win.y*innerHeight-e.clientY}};
+  hands['p'+e.pointerId]={x:e.clientX,y:e.clientY,pinch:true,was:true,grab:win,off:{dx:(win.x-OX)*innerWidth-e.clientX,dy:(win.y-OY)*innerHeight-e.clientY}};
 });
 stage.addEventListener('pointermove',e=>{const h=hands['p'+e.pointerId];if(h){h.x=e.clientX;h.y=e.clientY}});
 const up=e=>{const h=hands['p'+e.pointerId];if(h){h.pinch=false;h.dead=true}};
@@ -471,9 +504,12 @@ stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up
 addEventListener('message',e=>{
   const d=e.data;if(!d||typeof d!=='object')return;
   if(d.type==='mode'){MONO=!!d.mono;wins.forEach(layout);return}
-  if(d.type==='frame'){rframe(d.buf);return}
+  if(d.type==='bring'){wins.forEach(w=>{w.x=w.a.x+OX;w.y=w.a.y+OY;place(w)});return}
+  if(d.type==='frame'){rframe(d.url);return}
   if(d.type==='rmeta'){rmeta(d.m);return}
   if(d.type==='hands'){
+    if(d.head){const nx=d.head.yaw/HFOV,ny=-d.head.pitch/(HFOV*innerHeight/innerWidth);
+      if(nx!==OX||ny!==OY){OX=nx;OY=ny;wins.forEach(place)}}
     const W=innerWidth,H=innerHeight,seen=new Set();
     for(const o of d.list){
       seen.add(o.k);let h=hands[o.k];if(!h)h=hands[o.k]={was:false};
@@ -515,14 +551,28 @@ function connectRB(){
   try{ws=new WebSocket(base+'/ws?t='+encodeURIComponent(P.get('t')||''))}catch(_){msg('Sunucu adresi geçersiz');return}
   ws.binaryType='arraybuffer';
   ws.onopen=()=>{msg('Tarayıcı hazırlanıyor…')};
-  ws.onmessage=ev=>{if(typeof ev.data==='string'){try{send({type:'rmeta',m:JSON.parse(ev.data)})}catch(_){}}else send({type:'frame',buf:ev.data})};
+  ws.onmessage=ev=>{if(typeof ev.data==='string'){try{send({type:'rmeta',m:JSON.parse(ev.data)})}catch(_){}}else{const n=performance.now();if(n-(window._lf||0)<85)return;window._lf=n;const u=URL.createObjectURL(new Blob([ev.data],{type:'image/jpeg'}));send({type:'frame',url:u});const o=window._lu;window._lu=u;if(o)setTimeout(()=>URL.revokeObjectURL(o),1500)}};
   ws.onclose=()=>{msg('Sunucuya bağlanılamadı. Sayfayı server.js çalışan adresten aç (ya da ?server=adres ekle).');clearTimeout(wsT);wsT=setTimeout(connectRB,4000)};
 }
 setTimeout(connectRB,1200);
+$('bBring').onclick=()=>{hy0=null;send({type:'bring'})};
 $('bMode').onclick=()=>{stereo=!stereo;applyMode()};
 $('bDm').onclick=()=>{disp=Math.max(0,disp-2);applyMode()};
 $('bDp').onclick=()=>{disp=Math.min(40,disp+2);applyMode()};
 
+const HEAD={yaw:0,pitch:0};let hy0=null,hp0=0;
+function onOri(e){
+  if(e.alpha==null||e.beta==null)return;
+  const r=Math.PI/180,A=e.alpha*r,B=e.beta*r,G=e.gamma*r;
+  const dx=-(Math.sin(G)*Math.cos(A)+Math.cos(G)*Math.sin(B)*Math.sin(A));
+  const dy=-(Math.sin(G)*Math.sin(A)-Math.cos(G)*Math.sin(B)*Math.cos(A));
+  const dz=-Math.cos(G)*Math.cos(B);
+  const yaw=Math.atan2(dx,dy)/r,pitch=Math.asin(Math.max(-1,Math.min(1,dz)))/r;
+  if(hy0===null){hy0=yaw;hp0=pitch}
+  let d=yaw-hy0-HEAD.yaw;d=((d%360)+540)%360-180;
+  HEAD.yaw+=d*.35;HEAD.yaw=((HEAD.yaw%360)+540)%360-180;
+  HEAD.pitch+=(pitch-hp0-HEAD.pitch)*.35;
+}
 const hs={};
 async function loadHands(){
   pst.textContent='El modeli yükleniyor…';
@@ -557,7 +607,7 @@ function detect(){
 }
 function loop(){
   detect();
-  send({type:'hands',list:Object.entries(hs).map(([k,h])=>({k,x:h.x,y:h.y,pinch:h.pinch,pts:h.pts}))});
+  send({type:'hands',head:HEAD,list:Object.entries(hs).map(([k,h])=>({k,x:h.x,y:h.y,pinch:h.pinch,pts:h.pts}))});
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -569,6 +619,8 @@ $('go').onclick=async()=>{
     return;
   }
   $('go').disabled=true;$('go').textContent='İzin bekleniyor…';
+  try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(_){}
+  addEventListener('deviceorientation',onOri);
   try{
     const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
     camL.srcObject=s;camR.srcObject=s;await camL.play();camR.play().catch(()=>{});camOn=true;

@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 
 const PORT = process.env.PORT || 3000;
 const TOKEN = process.env.TOKEN || '';          // doluysa ?t=TOKEN şart
-const W = 1100, H = 620;
+const W = 960, H = 576;
 
 const server = http.createServer((req, res) => {
   const f = path.join(__dirname, 'index.html');
@@ -37,16 +37,18 @@ wss.on('connection', async ws => {
   const metaFull = async () => ws.readyState === 1 && ws.send(JSON.stringify({ url: page.url(), title: await page.title().catch(() => '') }));
 
   cdp.on('Page.screencastFrame', async f => {
-    if (ws.readyState === 1 && ws.bufferedAmount < 400000) ws.send(Buffer.from(f.data, 'base64'));
+    if (ws.readyState === 1 && ws.bufferedAmount < 100000) ws.send(Buffer.from(f.data, 'base64'));
     cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
   });
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 60, maxWidth: W, maxHeight: H, everyNthFrame: 2 });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 45, maxWidth: W, maxHeight: H, everyNthFrame: 3 });
   page.on('framenavigated', f => f === page.mainFrame() && metaFull());
   const t = setInterval(metaFull, 2000);
 
   page.goto('https://www.google.com', { waitUntil: 'domcontentloaded' }).catch(() => {});
 
-  let mx = W / 2, my = H / 2;
+  let mx = W / 2, my = H / 2, zoom = 1;
+  const applyZoom = () => page.evaluate(z => { document.documentElement.style.zoom = z }, zoom).catch(() => {});
+  page.on('domcontentloaded', applyZoom);
   ws.on('message', async raw => {
     let m; try { m = JSON.parse(raw) } catch { return }
     try {
@@ -54,6 +56,7 @@ wss.on('connection', async ws => {
       else if (m.t === 'click') { mx = m.x; my = m.y; await page.mouse.click(m.x, m.y) }
       else if (m.t === 'wheel') { await page.mouse.move(mx, my); await page.mouse.wheel(0, m.dy) }
       else if (m.t === 'type') { m.k.length === 1 ? await page.keyboard.insertText(m.k) : await page.keyboard.press(m.k) }
+      else if (m.t === 'zoom') { zoom = Math.min(3, Math.max(.5, zoom + m.d)); await applyZoom() }
       else if (m.t === 'back') await page.goBack().catch(() => {});
       else if (m.t === 'reload') await page.reload().catch(() => {});
     } catch (_) {}
