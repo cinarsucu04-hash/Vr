@@ -246,18 +246,51 @@ button{touch-action:manipulation}
 .win.br .tools button{width:30px;height:30px;min-width:30px;font-size:15px}
 .win.br .tools .adr{height:30px;min-width:0;font-size:12px;padding:0 10px}
 
-/* ===== Dokunma düzeltmesi: dokunuşlar üst katmanda yakalanır, iki göze iletilir ===== */
-.view iframe{pointer-events:none}
-#touch{position:fixed;inset:0;z-index:40;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-html.child #touch{display:none}
-#pst{pointer-events:none}
+/* ===== Teknolojik görünüm v3 ===== */
+#env.photo{display:block;background-color:#000;background-repeat:repeat-x}
+.c.p{background:#ff3b4acc;border-color:#fff;box-shadow:0 0 24px #ff3b4a}
+.ok{animation:okf .32s ease-out}
+@keyframes okf{0%{box-shadow:0 0 0 0 #4dffa6cc;transform:scale(1.08)}100%{box-shadow:0 0 0 16px #4dffa600;transform:scale(1)}}
+#stage::before{content:'';position:absolute;inset:8px;pointer-events:none;z-index:0;
+ background:linear-gradient(#7de3ff,#7de3ff) 0 0/28px 2px no-repeat,linear-gradient(#7de3ff,#7de3ff) 0 0/2px 28px no-repeat,
+ linear-gradient(#7de3ff,#7de3ff) 100% 0/28px 2px no-repeat,linear-gradient(#7de3ff,#7de3ff) 100% 0/2px 28px no-repeat,
+ linear-gradient(#7de3ff,#7de3ff) 0 100%/28px 2px no-repeat,linear-gradient(#7de3ff,#7de3ff) 0 100%/2px 28px no-repeat,
+ linear-gradient(#7de3ff,#7de3ff) 100% 100%/28px 2px no-repeat,linear-gradient(#7de3ff,#7de3ff) 100% 100%/2px 28px no-repeat;opacity:.55}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(#ffffff08 0 1px,transparent 1px 3px)}
+.win:not(.br):not(.isdock){border-color:#5ee6ff44;box-shadow:0 30px 70px #000c,0 0 30px #2fd0ff22,inset 0 1px 0 #ffffff1c}
+.win:not(.br):not(.isdock)::after{content:'';position:absolute;inset:7px;pointer-events:none;opacity:.6;
+ background:linear-gradient(#5ee6ff,#5ee6ff) 0 0/12px 1.5px no-repeat,linear-gradient(#5ee6ff,#5ee6ff) 0 0/1.5px 12px no-repeat,
+ linear-gradient(#5ee6ff,#5ee6ff) 100% 0/12px 1.5px no-repeat,linear-gradient(#5ee6ff,#5ee6ff) 100% 0/1.5px 12px no-repeat,
+ linear-gradient(#5ee6ff,#5ee6ff) 0 100%/12px 1.5px no-repeat,linear-gradient(#5ee6ff,#5ee6ff) 0 100%/1.5px 12px no-repeat}
+.tb{position:relative}
+.tb::after{content:'';position:absolute;left:14px;right:14px;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#5ee6ffaa,transparent)}
+.tb b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:1.6px;font-size:12px;color:#d9f6ff}
+#pst,#tools button{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.4px}
+/* Dock: videodaki gibi yuvarlatılmış kare simgeler + tutamaç çubuğu */
+.dk{border-radius:16px;width:50px;height:50px;min-width:50px;background:linear-gradient(160deg,#2a3052,#161a30);box-shadow:inset 0 0 0 1.5px #ffffff1f,0 4px 10px #0009}
+.dk:nth-of-type(1){box-shadow:inset 0 0 0 1.5px #4285f488,0 4px 10px #0009}
+.dk:nth-of-type(2){box-shadow:inset 0 0 0 1.5px #ff2d2d88,0 4px 10px #0009}
+.dk:nth-of-type(3){box-shadow:inset 0 0 0 1.5px #10c98a88,0 4px 10px #0009}
+.dk:nth-of-type(4){box-shadow:inset 0 0 0 1.5px #b07cff88,0 4px 10px #0009}
+.dk:nth-of-type(5){box-shadow:inset 0 0 0 1.5px #38d3ff88,0 4px 10px #0009}
+.dk:nth-of-type(6){box-shadow:inset 0 0 0 1.5px #ffb34788,0 4px 10px #0009}
+.win.isdock::after{content:'';position:absolute;left:50%;bottom:-16px;width:34%;height:7px;border-radius:9px;background:#fff;box-shadow:0 0 12px #ffffff88;transform:translateX(-50%)}
+/* Alt beyaz çubuk = tek taşıma tutamacı */
+.win.br{gap:2px}.win.br .pill{height:22px}
 .pill{position:relative}
-.pill::before{content:'';position:absolute;left:0;right:0;top:-16px;bottom:-20px}
-.pill i{height:8px}
-.win.isdock{z-index:9000!important}
-.rerr{position:absolute;left:10px;right:10px;bottom:14px;padding:8px 12px;border-radius:12px;background:#5a1428ee;color:#fff;font-size:13px;z-index:2;pointer-events:none;text-align:center}
-#srv0{width:min(420px,90vw);padding:10px 14px;border-radius:999px;border:1px solid #ffffff2a;background:#ffffff12;color:#fff;font:inherit;font-size:13px;text-align:center}
-#set input[type=text]{padding:6px 10px;border-radius:10px;border:1px solid #ffffff2a;background:#ffffff12;color:#fff;font-size:12px}
+.pill::before{content:'';position:absolute;left:0;right:0;top:-10px;height:10px}
+.win .pill i,.win.br .pill i{height:8px;width:28%}
+.pill.hover i{background:#6fe0ff;box-shadow:0 0 18px #6fe0ff;height:10px}
+.pill.hover{cursor:grab}
+
+/* Dock pencere genişliğine göre ölçeklenir: hiçbir simge ekran dışında kalmaz */
+.win.isdock{container-type:inline-size}
+.win.isdock .dock{gap:1.4cqw;padding:1cqw 2cqw;justify-content:center}
+.win.isdock .chip{padding:0 2.2cqw;height:11.5cqw;font-size:max(10px,3.4cqw);gap:1cqw}
+.win.isdock .chip span:not(.clk){display:none}
+.win.isdock .dk{width:11.8cqw;height:11.8cqw;min-width:0;border-radius:3.4cqw;padding:0}
+.win.isdock .dk svg{width:58%;height:58%}
+.win.isdock::after{bottom:-12px}
 </style>
 </head>
 <body>
@@ -267,20 +300,18 @@ html.child #touch{display:none}
 <div id="tools"><button id="bMode">Tek ekran</button><button id="bDm">Derinlik −</button><button id="bDp">Derinlik +</button><button id="bBring">Pencereleri getir</button><button id="bFs">Tam ekran</button><button id="bDepth">El derinliği: Açık</button><button id="bSet">⚙ Ayarlar</button></div>
 <button id="bTools" title="Menü">☰</button>
 <div id="pst"></div>
-<div id="touch"></div>
 <div id="start">
   <svg class="logo" viewBox="0 0 72 44" fill="none" stroke="#fff" stroke-width="3"><rect x="3" y="6" width="66" height="32" rx="16" fill="url(#lg)"/><circle cx="24" cy="22" r="9"/><circle cx="48" cy="22" r="9"/><defs><linearGradient id="lg" x1="0" x2="1"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#00e0c6"/></linearGradient></defs></svg>
   <h1>El VR</h1>
   <p class="sub">Telefonu yatay tut ve gözlüğe tak. Arka kamera önünü gösterir, pencereler odanda havada durur.</p>
   <div class="gcards">
     <div><i>🤏</i><b>Pinch</b><span>Baş + işaret parmağını birleştir = tıkla</span></div>
-    <div><i>✊</i><b>Tut ve taşı</b><span>Alttaki beyaz çizgiyi birleştirip tut, sonra götür</span></div>
+    <div><i>✊</i><b>Tut ve taşı</b><span>Birleştirip yarım saniye tut, sonra götür</span></div>
     <div><i>👐</i><b>İki el</b><span>İki elle tutup aç / kapat = boyut</span></div>
     <div><i>⌟</i><b>Köşe</b><span>Sağ alt köşeyi tutup sürükle = boyut</span></div>
   </div>
   <div class="tips"><span>📱 Yatay tut</span><span>💡 İyi ışık</span><span>🖐 Elini kameraya aç</span></div>
   <button id="go">Kameraya izin ver ve başla</button>
-  <input id="srv0" type="text" placeholder="Tarayıcı sunucusu (örn. uygulamam.onrender.com) — boşsa bu adres" autocapitalize="off" autocorrect="off" spellcheck="false">
   <div id="warn"></div>
 </div>
 <!-- çocuk: her göz için aynı arayüz -->
@@ -293,7 +324,6 @@ html.child #touch{display:none}
 <label>Pinch kolaylığı<input id="sPinch" type="range" min="18" max="40"></label>
 <label>El yumuşatma<input id="sSmooth" type="range" min="0" max="90"></label>
 <label>Baş hareketi hızı<input id="sFov" type="range" min="40" max="90"></label>
-<label>Tarayıcı sunucusu<input id="sSrv" type="text" placeholder="uygulamam.onrender.com" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
 <small>Pinch zor geliyorsa sağa, tıklama kendiliğinden oluyorsa sola çek.</small></div>
 <script type="module">
 const EYE=new URLSearchParams(location.search).get('eye');
@@ -340,7 +370,7 @@ const clock=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+
 const APPS={
  dock:{title:'',tb:false,nopill:true,dock:true,wm:1.45,ar:.1,x:.5,y:.9,s:1,html:()=>`<div class="dock"><div class="chip"><span class="clk">${clock()}</span><span>📶</span><span>🔋</span></div>
    ${dk('open:chrome','chrome','Chrome')}${dk('open:yt','yt','YouTube')}${dk('open:play','play','Play Store')}${dk('open:kb','kb','Klavye')}${dk('open:env','env','Ortam')}${dk('reset','reset','Sıfırla')}</div>`},
- chrome:{title:'Yeni sekme',type:'rb',browser:'duckduckgo.com',fav:'#4285f4',wm:1.5,ar:.58,x:.5,y:.42,s:.9,html:()=>`
+ chrome:{title:'Yeni sekme',type:'rb',browser:'duckduckgo.com',fav:'#4285f4',wm:1.5,ar:.58,x:.5,y:.5,s:1,html:()=>`
    <div class="rbt"><div class="q empty" data-act="focus">Adres / ara…</div><button data-act="rgo">Git</button><button data-act="rkb" id="rkb">⌨ Sayfa</button><button data-act="rzo">🔍−</button><button data-act="rzi">🔍+</button></div>
    <div class="rbq"><button data-act="rgoto" data-u="duckduckgo.com">🔎 Ara</button><button data-act="rgoto" data-u="youtube.com">▶ YouTube</button><button data-act="rgoto" data-u="tr.wikipedia.org">📖 Vikipedi</button><button data-act="rgoto" data-u="bing.com">🅱 Bing</button><button data-act="rgoto" data-u="openstreetmap.org">🗺 Harita</button></div>
    <div class="rv"><img alt=""><div class="st">Sunucuya bağlanılıyor…</div></div>`},
@@ -353,11 +383,8 @@ const APPS={
    <div class="row" style="padding-top:8px"><button data-act="yt:back">⏪ 10</button><button data-act="yt:play">⏯</button><button data-act="yt:fwd">10 ⏩</button><button data-act="yt:vd">🔉</button><button data-act="yt:vu">🔊</button></div>
    <div class="row">${VIDS.map((v,i)=>`<button data-act="yt:pick${i}" style="background:#1b2050">${v[0]}</button>`).join('')}</div>
    <div class="q empty" data-act="focus" style="margin-top:0">YouTube linki yapıştır / yaz…</div>`},
- kb:{title:'Klavye',wm:1.45,ar:.5,x:.5,y:.52,s:.85,html:kbHtml},
- env:{title:'Ortamlar (360°)',wm:.8,ar:.6,x:.5,y:.45,s:.9,html:()=>`<div class="list">
-   <button data-act="env:real" class="on">Gerçek ortam (kamera)</button>
-   <button data-act="env:sea">Deniz kenarı</button>
-   <button data-act="env:night">Gece gökyüzü</button></div>`}
+ kb:{title:'Klavye',wm:1.45,ar:.5,x:.5,y:.68,s:1,html:kbHtml},
+ env:{title:'Ortamlar (360°)',wm:1.1,ar:.85,x:.5,y:.45,s:1,html:()=>`<div class="list scroll"><button data-act="env:real" class="on">📷 Gerçek ortam (kamera)</button>${Object.entries(PHOTOS).map(([k,v])=>`<button data-act="env:${k}">${v[0]}</button>`).join('')}<button data-act="env:night">🌌 Gece gökyüzü (çizim)</button></div>`}
 };
 let MONO=false;
 const baseW=()=>MONO?Math.min(innerWidth*.34,innerHeight*.95):Math.min(innerWidth*.62,innerHeight*.95);
@@ -463,10 +490,26 @@ function parseYt(t){
 }
 
 /* ---------- Eylemler ---------- */
+let curEnv='real',ENVYAW=0,ENVPIT=0;
+function envPos(){if(!envEl.classList.contains('photo'))return;const W=innerWidth,H=innerHeight,iw=W*360/HFOV,ih=iw/2;
+  envEl.style.backgroundSize=iw+'px '+ih+'px';
+  const px=W/2-(.5+ENVYAW/360)*iw,py=Math.min(0,Math.max(H-ih,H/2-(.5-ENVPIT/180)*ih));
+  envEl.style.backgroundPosition=px+'px '+py+'px'}
 function setEnv(n){
-  envEl.className=n==='real'?'':n;
+  curEnv=n;envEl.style.backgroundImage='';
   document.querySelectorAll('[data-act^="env:"]').forEach(b=>b.classList.toggle('on',b.dataset.act==='env:'+n));
+  if(!PHOTOS[n]){envEl.className=n==='real'?'':n;return}
+  const btn=document.querySelector('[data-act="env:'+n+'"]'),name=PHOTOS[n][0],slug=PHOTOS[n][1];
+  const direct='https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/'+slug+'.jpg';
+  const cands=['https://wsrv.nl/?url='+encodeURIComponent(direct)+'&w=4096&q=80&output=jpg',direct];let i=0;
+  if(btn)btn.textContent=name+' — yükleniyor…';
+  const next=()=>{if(i>=cands.length){if(btn)btn.textContent=name+' — yüklenemedi';return}
+    const im=new Image();im.onload=()=>{if(curEnv!==n)return;envEl.className='photo';envEl.style.backgroundImage='url("'+cands[i]+'")';envPos();if(btn)btn.textContent=name};
+    im.onerror=()=>{i++;next()};im.src=cands[i]};next();
 }
+
+const sfx=k=>{if(EYE==='L')try{parent.postMessage({type:'sfx',k},'*')}catch(_){}};
+const PHOTOS={venice:['🌅 Venedik · gün batımı','venice_sunset'],san:['🏛 Piazza San Marco','piazza_san_marco'],noga:['🌄 Noga · gündoğumu','noga'],glass:['🏢 Cam geçit · iç mekân','glass_passage'],hall:['🎼 Konser salonu','music_hall_02']};
 const rsend=m=>{if(EYE==='L')try{parent.postMessage({type:'rb',m},'*')}catch(_){}};
 function rgo(w){const q=w.q.trim();if(!q)return;rsend({t:'nav',q});w.q='';renderQ(w)}
 function rmap(rv,x,y){const r=rv.getBoundingClientRect(),im=rv.querySelector('img');
@@ -476,17 +519,7 @@ function rmap(rv,x,y){const r=rv.getBoundingClientRect(),im=rv.querySelector('im
 function rframe(u){document.querySelectorAll('.rv').forEach(v=>{const st=v.querySelector('.st');if(st)st.remove();v.querySelector('img').src=u})}
 function rmeta(m){for(const w of wins)if(w.type==='rb'){
   if(m.status){const st=w.el.querySelector('.rv .st');if(st)st.textContent=m.status}
-  if(m.url){setAdr(w,m.url.replace(/^https?:\/\//,''));const t=w.el.querySelector('.tab span');if(t)t.textContent=m.title||m.url}
-  if(m.err&&!w.el.querySelector('.rv .st')){
-    const rv=w.el.querySelector('.rv');let bn=rv.querySelector('.rerr');
-    if(!bn){bn=document.createElement('div');bn.className='rerr';rv.append(bn)}
-    bn.textContent=m.err;clearTimeout(w._et);w._et=setTimeout(()=>bn.remove(),6000)}
-  if(m.edit!=null){
-    /* yazı alanına tıklandı -> klavyeyi otomatik aç ve yazıyı sayfaya yönlendir */
-    const kbBtn=w.el.querySelector('[data-act="rkb"]');
-    if(m.edit){if(!w.kbPage){w.kbPage=true;w.kbAuto=true}if(kbBtn)kbBtn.classList.add('on');renderQ(w);focusWin(w)}
-    else if(w.kbAuto&&w.kbPage){w.kbPage=false;w.kbAuto=false;if(kbBtn)kbBtn.classList.remove('on');renderQ(w)}}
-}}
+  if(m.url){setAdr(w,m.url.replace(/^https?:\/\//,''));const t=w.el.querySelector('.tab span');if(t)t.textContent=m.title||m.url}}}
 function scrollBy(w,d){const s=w.el.querySelector('.scroll');if(s)s.scrollTop+=d}
 function askGo(w,text,url){
   w.pending=url;const c=w.el.querySelector('.conf');c.querySelector('span').textContent=text;c.classList.add('on');
@@ -556,45 +589,43 @@ function under(x,y){
 }
 function ripple(x,y){const d=document.createElement('div');d.className='rip';d.style.left=x+'px';d.style.top=y+'px';document.body.append(d);setTimeout(()=>d.remove(),450);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
 function pinchStart(h){
-  ripple(h.x,h.y);
+  ripple(h.x,h.y);sfx('tick');
   const u=under(h.x,h.y);
   const now=performance.now();
   if(u.btn){
-    if(now-(h.lastAct||0)>220){h.lastAct=now;act(u.btn,u.win)}
+    if(now-(h.lastAct||0)>220){h.lastAct=now;u.btn.classList.add('ok');setTimeout(()=>u.btn.classList.remove('ok'),320);sfx('ok');act(u.btn,u.win)}
     return;
   }
   if(u.win)u.win.el.style.zIndex=++z;
-  const grabIt=w=>{h.grab=w;h.sz0=h.sz;h.s0=w.s;h.off={dx:(w.x-OX)*innerWidth-h.x,dy:(w.y-OY)*innerHeight-h.y}};
-  /* diğer el bu pencereyi tutuyorsa ikinci el katılır (iki elle boyutlandırma) */
-  if(u.win&&Object.values(hands).some(o=>o!==h&&o.pinch&&o.grab===u.win)){grabIt(u.win);return}
   const rzE=u.el&&u.el.closest('.rz');
-  if(rzE&&u.win){const cx=(u.win.x-OX)*innerWidth,cy=(u.win.y-OY)*innerHeight;h.rz={win:u.win,d0:Math.max(Math.hypot(h.x-cx,h.y-cy),40),s0:u.win.s};return}
-  /* pencereyi SADECE alttaki beyaz çizgi taşır (dock'un çizgisi yok, onu kendi gövdesinden tut) */
-  if(u.win&&((u.el&&u.el.closest('.pill'))||u.win.a.dock)){grabIt(u.win);return}
+  if(rzE&&u.win){const cx=(u.win.x-OX)*innerWidth,cy=(u.win.y-OY)*innerHeight;h.rz={win:u.win,d0:Math.max(Math.hypot(h.x-cx,h.y-cy),40),s0:u.win.s};u.win.el.style.zIndex=++z;return}
+  const vidEl=u.el&&u.el.closest('.vid');
+  if(vidEl&&u.win&&u.win.type==='yt'){if(now-(h.lastAct||0)>220){h.lastAct=now;sfx('ok');ytCmd(u.win,u.win.yt&&u.win.yt.playing?'pauseVideo':'playVideo')}return}
   const rvEl=u.el&&u.el.closest('.rv');
   if(rvEl){h.rv={el:rvEl,win:u.win,t0:now,x0:h.x,y0:h.y,ly:h.y,moved:false};return}
-  if(u.sc){h.scroll=u.sc;h.ly=h.y}
+  if(u.sc){h.scroll=u.sc;h.ly=h.y;return}
+  if(u.win&&((u.el&&u.el.closest('.pill'))||u.win.a.dock)){h.grab=u.win;h.sz0=h.sz;h.s0=u.win.s;h.off={dx:(u.win.x-OX)*innerWidth-h.x,dy:(u.win.y-OY)*innerHeight-h.y}}
 }
 const CONN=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-const oc=document.createElement('canvas'),ox=oc.getContext('2d');
-const FING=[[0,1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]];
 function drawHands(hs){
   hx.clearRect(0,0,hc.width,hc.height);
   if(!showHand)return;
-  if(oc.width!==hc.width||oc.height!==hc.height){oc.width=hc.width;oc.height=hc.height}
-  const lw=Math.max(18,Math.min(hc.width,hc.height)*.05);
+  hx.lineCap='round';
   for(const h of hs){
     if(!h.pts)continue;const P=h.pts;
-    ox.clearRect(0,0,oc.width,oc.height);ox.lineCap=ox.lineJoin='round';
-    const shape=w=>{ox.lineWidth=w;
-      for(const f of FING){ox.beginPath();f.forEach((i,k)=>k?ox.lineTo(P[i][0],P[i][1]):ox.moveTo(P[i][0],P[i][1]));ox.stroke()}
-      ox.beginPath();[0,1,5,9,13,17].forEach((i,k)=>k?ox.lineTo(P[i][0],P[i][1]):ox.moveTo(P[i][0],P[i][1]));ox.closePath();ox.fill();ox.stroke()};
-    ox.globalCompositeOperation='source-over';
-    ox.strokeStyle=ox.fillStyle=h.pinch?'#d4fff2':'#4dffa6';
-    shape(lw);
-    ox.globalCompositeOperation='destination-out';ox.strokeStyle=ox.fillStyle='#000';
-    shape(lw-7);
-    hx.shadowColor='#2dff9a';hx.shadowBlur=20;hx.drawImage(oc,0,0);
+    const mx=(P[4][0]+P[8][0])/2,my=(P[4][1]+P[8][1])/2;
+    // ışın: bilekten pinch noktasına
+    const g=hx.createLinearGradient(P[0][0],P[0][1],mx,my);g.addColorStop(0,'#ffffff00');g.addColorStop(1,'#fffffff0');
+    hx.strokeStyle=g;hx.lineWidth=4;hx.shadowColor='#fff';hx.shadowBlur=14;
+    hx.beginPath();hx.moveTo(P[0][0],P[0][1]);hx.lineTo(mx,my);hx.stroke();
+    // iskelet
+    hx.strokeStyle=h.pinch?'#ffb0b8':'#6dffb0';hx.lineWidth=2.6;hx.shadowColor=h.pinch?'#ff3b4a':'#2dff9a';hx.shadowBlur=10;
+    hx.beginPath();for(const [a,b] of CONN){hx.moveTo(P[a][0],P[a][1]);hx.lineTo(P[b][0],P[b][1])}hx.stroke();
+    // eklem noktaları
+    hx.shadowBlur=0;hx.fillStyle='#fff';
+    P.forEach((p,i)=>{hx.beginPath();hx.arc(p[0],p[1],(i===4||i===8||i===12||i===16||i===20)?5:3.2,0,7);hx.fill()});
+    // pinch: kırmızı onay noktası
+    if(h.pinch){hx.shadowColor='#ff3b4a';hx.shadowBlur=18;hx.fillStyle='#ff3b4a';hx.beginPath();hx.arc(mx,my,9,0,7);hx.fill();hx.shadowBlur=0;hx.strokeStyle='#fff';hx.lineWidth=2.5;hx.stroke()}
   }
   hx.shadowBlur=0;
 }
@@ -603,9 +634,10 @@ function updateHands(){
   for(const h of hs){
     if(h.pinch&&!h.was)pinchStart(h);
     if(h.rz&&h.pinch){const w=h.rz.win,d=Math.hypot(h.x-(w.x-OX)*innerWidth,h.y-(w.y-OY)*innerHeight);w.s=clamp(h.rz.s0*d/h.rz.d0,.4,2.4);layout(w)}
-    if(h.rv&&h.pinch){if(Math.hypot(h.x-h.rv.x0,h.y-h.rv.y0)>40)h.rv.moved=true;
-      if(h.rv.moved){const d=h.rv.ly-h.y;if(Math.abs(d)>3){rsend({t:'wheel',dy:d*2.2});h.rv.ly=h.y}}}
-    if(!h.pinch&&h.was){if(h.rv&&!h.rv.moved){const p=rmap(h.rv.el,h.rv.x0,h.rv.y0);rsend({t:'click',x:p.x,y:p.y})}h.rv=null;h.rz=null;h.grab=null;h.scroll=null}
+    if(h.rv&&h.pinch){const r=h.rv,dd=Math.hypot(h.x-r.x0,h.y-r.y0);
+      if(!r.moved&&dd>60&&performance.now()-r.t0>250){r.moved=true;r.ly=h.y}
+      if(r.moved){const d=r.ly-h.y;if(Math.abs(d)>3){rsend({t:'wheel',dy:d*2.2});r.ly=h.y}}}
+    if(!h.pinch&&h.was){if(h.rv&&!h.rv.moved){const p=rmap(h.rv.el,h.rv.x0,h.rv.y0);rsend({t:'click',x:p.x,y:p.y});sfx('ok')}h.rv=null;h.rz=null;h.grab=null;h.scroll=null}
     h.was=h.pinch;
     if(h.scroll&&h.pinch){h.scroll.scrollTop+=h.ly-h.y;h.ly=h.y}
   }
@@ -631,6 +663,7 @@ function updateHands(){
   for(const h of hs){
     const u=under(h.x,h.y);
     const rzH=u.el&&u.el.closest('.rz');if(rzH)rzH.classList.add('hover');
+    const plH=u.el&&u.el.closest('.pill');if(plH)plH.classList.add('hover');
     if(u.btn)u.btn.classList.add('hover');else if(u.win)u.win.el.classList.add('hover');
     const c=document.createElement('div');c.className='c'+(h.pinch?' p':'');
     c.style.left=h.x+'px';c.style.top=h.y+'px';cur.append(c);
@@ -639,41 +672,19 @@ function updateHands(){
   for(const k in hands)if(hands[k].dead)delete hands[k];
 }
 
-/* ---------- Dokunmatik ekran ----------
-   Dokunma = tıklama. Pencere SADECE alttaki beyaz çizgiyle (.pill) sürüklenir.
-   Uzak tarayıcıda: dokun = tıkla, kaydır = sayfayı kaydır. */
-const touches={};
-function ptr(d){
-  const x=d.x*innerWidth,y=d.y*innerHeight,id='t'+d.id;
-  if(d.ph==='down'){
-    const u=under(x,y),el=u.el,t=touches[id]={x0:x,y0:y,lx:x,ly:y,moved:false,btn:u.btn,win:u.win,kind:'tap'};
-    if(u.win)u.win.el.style.zIndex=++z;
-    if(el&&u.win){
-      const w=u.win;
-      if(el.closest('.rz')){const cx=(w.x-OX)*innerWidth,cy=(w.y-OY)*innerHeight;t.kind='rz';t.rz={d0:Math.max(Math.hypot(x-cx,y-cy),40),s0:w.s}}
-      else if(el.closest('.pill')){t.kind='drag';t.off={dx:(w.x-OX)*innerWidth-x,dy:(w.y-OY)*innerHeight-y}}
-      else if(el.closest('.rv')){t.kind='rv';t.rv=el.closest('.rv');t.btn=null}
-      else if(el.closest('.scroll')){t.kind='scroll';t.sc=el.closest('.scroll')}
-      else if(!u.btn&&el.closest('.vid')){t.kind='vid'}
-    }
-    return;
-  }
-  const t=touches[id];if(!t)return;
-  if(d.ph==='move'){
-    if(Math.hypot(x-t.x0,y-t.y0)>12)t.moved=true;
-    const w=t.win;
-    if(t.kind==='drag'&&w){w.x=(x+t.off.dx)/innerWidth+OX;w.y=(y+t.off.dy)/innerHeight+OY;layout(w)}
-    else if(t.kind==='rz'&&w){const dd=Math.hypot(x-(w.x-OX)*innerWidth,y-(w.y-OY)*innerHeight);w.s=clamp(t.rz.s0*dd/t.rz.d0,.4,2.4);layout(w)}
-    else if(t.kind==='rv'&&t.moved){const p=rmap(t.rv,x,y),q=rmap(t.rv,t.lx,t.ly),dy=(q.y-p.y)*1.2;if(Math.abs(dy)>=1)rsend({t:'wheel',dy,x:p.x,y:p.y})}
-    else if(t.kind==='scroll'&&t.moved&&t.sc)t.sc.scrollTop+=t.ly-y;
-    t.lx=x;t.ly=y;return;
-  }
-  delete touches[id];
-  if(d.ph!=='up'||t.moved)return;
-  if(t.kind==='rv'){const p=rmap(t.rv,t.x0,t.y0);rsend({t:'click',x:p.x,y:p.y});ripple(t.x0,t.y0)}
-  else if(t.kind==='vid'&&t.win){act({dataset:{act:'yt:play'}},t.win);ripple(t.x0,t.y0)}
-  else if(t.btn&&under(x,y).btn===t.btn){ripple(x,y);act(t.btn,t.win)}
-}
+/* ---------- Test yedeği: başlık çubuğu / çubuk ile sürükle ---------- */
+stage.addEventListener('pointerdown',e=>{
+  const rzB=e.target.closest('.rz');
+  if(rzB){const win=rzB.closest('.win')._w;rzB.setPointerCapture(e.pointerId);win.el.style.zIndex=++z;
+    hands['p'+e.pointerId]={x:e.clientX,y:e.clientY,pinch:true,was:true,rz:{win,d0:Math.max(Math.hypot(e.clientX-(win.x-OX)*innerWidth,e.clientY-(win.y-OY)*innerHeight),40),s0:win.s}};return}
+  const t=e.target.closest('.tb,.pill,.tabs,.chrome');if(!t||e.target.closest('button'))return;
+  t.setPointerCapture(e.pointerId);
+  const win=t.closest('.win')._w;win.el.style.zIndex=++z;
+  hands['p'+e.pointerId]={x:e.clientX,y:e.clientY,pinch:true,was:true,grab:win,off:{dx:(win.x-OX)*innerWidth-e.clientX,dy:(win.y-OY)*innerHeight-e.clientY}};
+});
+stage.addEventListener('pointermove',e=>{const h=hands['p'+e.pointerId];if(h){h.x=e.clientX;h.y=e.clientY}});
+const up=e=>{const h=hands['p'+e.pointerId];if(h){h.pinch=false;h.dead=true}};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 
 
 /* ---------- Ebeveynden gelen el verisi ---------- */
@@ -681,13 +692,12 @@ addEventListener('message',e=>{
   const d=e.data;if(!d||typeof d!=='object')return;
   if(d.type==='mode'){MONO=!!d.mono;wins.forEach(layout);return}
   if(d.type==='bring'){wins.forEach(w=>{w.x=w.a.x+OX;w.y=w.a.y+OY;place(w)});return}
-  if(d.type==='ptr'){ptr(d);return}
   if(d.type==='frame'){rframe(d.url);return}
   if(d.type==='rmeta'){rmeta(d.m);return}
   if(d.type==='hands'){
     DEPTH=d.depth!==false;if(d.fov)HFOV=d.fov;
     if(d.head){const nx=d.head.yaw/HFOV,ny=-d.head.pitch/(HFOV*innerHeight/innerWidth);
-      if(nx!==OX||ny!==OY){OX=nx;OY=ny;wins.forEach(place)}}
+      if(nx!==OX||ny!==OY){OX=nx;OY=ny;wins.forEach(place)}ENVYAW=d.head.yaw;ENVPIT=d.head.pitch;envPos()}
     const W=innerWidth,H=innerHeight,seen=new Set();
     for(const o of d.list){
       seen.add(o.k);let h=hands[o.k];if(!h)h=hands[o.k]={was:false};
@@ -705,10 +715,12 @@ reset();
 }else{
 
 let stereo=true,disp=8,camOn=false,landmarker=null,lastT=-1;
+let AC=null;
+function beep(f,d){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(_){}}
 let DEPTH=true,hid=0,lastDet=0,fpsEMA=0,noHand=0;
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem('vrcfg')||'{}')}catch(_){return {}}})();
-let PINCH=CFG.pinch??.28,SMOOTH=CFG.smooth??.5,FOV=CFG.fov??62,SRV=CFG.server||'';
-const cfgSave=()=>{try{localStorage.setItem('vrcfg',JSON.stringify({pinch:PINCH,smooth:SMOOTH,fov:FOV,server:SRV}))}catch(_){}};
+let PINCH=CFG.pinch??.28,SMOOTH=CFG.smooth??.5,FOV=CFG.fov??62;
+const cfgSave=()=>{try{localStorage.setItem('vrcfg',JSON.stringify({pinch:PINCH,smooth:SMOOTH,fov:FOV}))}catch(_){}};
 
 const fL=$('fL'),fR=$('fR'),vL=$('vL'),camL=$('camL'),camR=$('camR'),pst=$('pst');
 const send=m=>{for(const f of [fL,fR]){try{f.contentWindow.postMessage(m,'*')}catch(_){}}};
@@ -723,44 +735,26 @@ fL.src='?eye=L';fR.src='?eye=R';
 fL.onload=fR.onload=applyMode;
 addEventListener('message',e=>{
   const d=e.data;
+  if(d&&d.type==='sfx'&&e.source===fL.contentWindow){beep(d.k==='ok'?900:560,d.k==='ok'?.09:.04);return}
   if(d&&d.type==='rb'&&e.source===fL.contentWindow){if(ws&&ws.readyState===1)ws.send(JSON.stringify(d.m));return}
   if(d&&d.type==='go'&&typeof d.url==='string'&&/^https:\/\/(play\.google\.com|www\.google\.com)\//.test(d.url))location.href=d.url;
 });
-let ws=null,wsT=0,pendF=null,frT=0;
-const cleanSrv=v=>String(v||'').trim().replace(/^(https?|wss?):\/\//i,'').replace(/\/.*$/,'');
-function flushF(){
-  frT=0;if(!pendF)return;
-  window._lf=performance.now();
-  const u=URL.createObjectURL(new Blob([pendF],{type:'image/jpeg'}));pendF=null;
-  send({type:'frame',url:u});const o=window._lu;window._lu=u;if(o)setTimeout(()=>URL.revokeObjectURL(o),1500);
-}
+let ws=null,wsT=0;
 function connectRB(){
-  const P=new URLSearchParams(location.search),srv=cleanSrv(P.get('server')||SRV);
+  const P=new URLSearchParams(location.search),srv=P.get('server');
   const base=srv?'wss://'+srv:(location.protocol==='https:'?'wss://':'ws://')+location.host;
-  const msg=t=>send({type:'rmeta',m:{status:t,err:t}});
-  let opened=false;
+  const msg=t=>send({type:'rmeta',m:{status:t}});
   try{ws=new WebSocket(base+'/ws?t='+encodeURIComponent(P.get('t')||''))}catch(_){msg('Sunucu adresi geçersiz');return}
   ws.binaryType='arraybuffer';
-  ws.onopen=()=>{opened=true;msg('Tarayıcı hazırlanıyor…')};
-  ws.onmessage=ev=>{
-    if(typeof ev.data==='string'){try{send({type:'rmeta',m:JSON.parse(ev.data)})}catch(_){}return}
-    /* en son kare asla atılmaz: sadece sıklık sınırlanır (eskiden son kare düşünce ekran eski halde kalıyordu) */
-    pendF=ev.data;if(!frT)frT=setTimeout(flushF,Math.max(0,70-(performance.now()-(window._lf||0))));
-  };
-  ws.onclose=ev=>{
-    msg(opened?('Bağlantı koptu'+(ev.reason?' ('+ev.reason+')':'')+', yeniden deneniyor…')
-      :('Tarayıcı sunucusuna bağlanılamadı ('+(srv||location.host)+'). Sunucu adresini ⚙ Ayarlar ya da ilk ekrandan gir; sunucu uyuyorsa birkaç saniye bekle.'));
-    clearTimeout(wsT);wsT=setTimeout(connectRB,4000);
-  };
+  ws.onopen=()=>{msg('Tarayıcı hazırlanıyor…')};
+  ws.onmessage=ev=>{if(typeof ev.data==='string'){try{send({type:'rmeta',m:JSON.parse(ev.data)})}catch(_){}}else{const n=performance.now();if(n-(window._lf||0)<85)return;window._lf=n;const u=URL.createObjectURL(new Blob([ev.data],{type:'image/jpeg'}));send({type:'frame',url:u});const o=window._lu;window._lu=u;if(o)setTimeout(()=>URL.revokeObjectURL(o),1500)}};
+  ws.onclose=()=>{msg('Sunucuya bağlanılamadı. Sayfayı server.js çalışan adresten aç (ya da ?server=adres ekle).');clearTimeout(wsT);wsT=setTimeout(connectRB,4000)};
 }
 setTimeout(connectRB,1200);
 $('sPinch').value=Math.round(PINCH*100);$('sSmooth').value=Math.round(SMOOTH*100);$('sFov').value=130-FOV;
 $('sPinch').oninput=e=>{PINCH=e.target.value/100;cfgSave()};
 $('sSmooth').oninput=e=>{SMOOTH=e.target.value/100;cfgSave()};
 $('sFov').oninput=e=>{FOV=130-e.target.value;cfgSave()};
-$('sSrv').value=$('srv0').value=SRV;
-const setSrv=e=>{SRV=cleanSrv(e.target.value);$('sSrv').value=$('srv0').value=SRV;cfgSave();clearTimeout(wsT);if(ws)try{ws.close()}catch(_){}else wsT=setTimeout(connectRB,300)};
-$('sSrv').onchange=setSrv;$('srv0').onchange=setSrv;
 $('bTools').onclick=()=>{const t=$('tools');t.classList.toggle('hid');if(t.classList.contains('hid'))$('set').style.display='none'};
 $('bSet').onclick=()=>{const p=$('set');p.style.display=p.style.display==='block'?'none':'block'};
 $('bDepth').onclick=()=>{DEPTH=!DEPTH;$('bDepth').textContent='El derinliği: '+(DEPTH?'Açık':'Kapalı')};
@@ -769,19 +763,6 @@ $('bBring').onclick=()=>{hy0=null;send({type:'bring'})};
 $('bMode').onclick=()=>{stereo=!stereo;applyMode()};
 $('bDm').onclick=()=>{disp=Math.max(0,disp-2);applyMode()};
 $('bDp').onclick=()=>{disp=Math.min(40,disp+2);applyMode()};
-
-/* dokunmayı yakala -> iki gözdeki arayüze aynı anda ilet (eskiden sadece dokunulan göz tepki veriyordu) */
-const tEl=$('touch'),tp={};
-const tmap=(e,f)=>{const r=f.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}};
-tEl.addEventListener('pointerdown',e=>{
-  const f=(stereo&&e.clientX>innerWidth/2)?fR:fL;tp[e.pointerId]=f;
-  try{tEl.setPointerCapture(e.pointerId)}catch(_){}
-  send({type:'ptr',ph:'down',id:e.pointerId,...tmap(e,f)});e.preventDefault();
-});
-tEl.addEventListener('pointermove',e=>{const f=tp[e.pointerId];if(f)send({type:'ptr',ph:'move',id:e.pointerId,...tmap(e,f)})});
-const tUp=ph=>e=>{const f=tp[e.pointerId];if(!f)return;send({type:'ptr',ph,id:e.pointerId,...tmap(e,f)});delete tp[e.pointerId]};
-tEl.addEventListener('pointerup',tUp('up'));tEl.addEventListener('pointercancel',tUp('cancel'));
-tEl.addEventListener('contextmenu',e=>e.preventDefault());
 
 const HEAD={yaw:0,pitch:0};let hy0=null,hp0=0;
 function onOri(e){
@@ -797,19 +778,12 @@ function onOri(e){
   HEAD.pitch+=(pitch-hp0-HEAD.pitch)*.35;
 }
 const hs={};
-/* One-Euro filtresi: dururken titremeyi keser, hızlı harekette gecikme yapmaz */
-class OE{constructor(){this.x=null;this.dx=0;this.t=0}
- f(v,t,mc,b){if(this.x===null){this.x=v;this.t=t;return v}
-  const dt=Math.max(.001,(t-this.t)/1000);this.t=t;
-  const al=c=>1/(1+1/(2*Math.PI*c)/dt);
-  this.dx+=((v-this.x)/dt-this.dx)*al(1);
-  this.x+=(v-this.x)*al(mc+b*Math.abs(this.dx));return this.x}}
 async function loadHands(){
   pst.textContent='El modeli yükleniyor…';
   const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
   const {FilesetResolver,HandLandmarker}=await import(base+'/vision_bundle.mjs');
   const fs=await FilesetResolver.forVisionTasks(base+'/wasm');
-  const o=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.3,minHandPresenceConfidence:.3,minTrackingConfidence:.3});
+  const o=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.4,minHandPresenceConfidence:.4,minTrackingConfidence:.4});
   try{landmarker=await HandLandmarker.createFromOptions(fs,o('GPU'))}
   catch(_){landmarker=await HandLandmarker.createFromOptions(fs,o('CPU'))}
   pst.textContent='Hazır: elini arka kameraya göster';
@@ -823,33 +797,22 @@ function detect(){
   const rect=vL.getBoundingClientRect(),vw=rect.width,vh=rect.height;
   const vx=camL.videoWidth,vy=camL.videoHeight;
   const sc=Math.max(vw/vx,vh/vy),ox=(vw-vx*sc)/2,oy=(vh-vy*sc)/2;
-  const used=new Set(),f=(a,b)=>Math.hypot((a.x-b.x)*vx,(a.y-b.y)*vy),f3=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
-  const mc=3.2-2.6*SMOOTH;
-  r.landmarks.forEach((lm,i)=>{
+  const used=new Set(),f=(a,b)=>Math.hypot((a.x-b.x)*vx,(a.y-b.y)*vy);
+  r.landmarks.forEach(lm=>{
+    const palm=Math.max(f(lm[0],lm[9]),f(lm[5],lm[17])*1.15,1),ratio=f(lm[4],lm[8])/palm;
     const pts=lm.map(p=>[(p.x*vx*sc+ox)/vw,(p.y*vy*sc+oy)/vh]);
-    /* eşleştirme: avuç içi merkezi (pinch sırasında oynamaz) */
-    const cx=(pts[0][0]+pts[5][0]+pts[9][0]+pts[13][0]+pts[17][0])/5,cy=(pts[0][1]+pts[5][1]+pts[9][1]+pts[13][1]+pts[17][1])/5;
-    let best=null,bd=.35;
-    for(const k in hs){if(used.has(k))continue;const d=Math.hypot(hs[k].cx-cx,hs[k].cy-cy);if(d<bd){bd=d;best=k}}
-    if(!best){best='h'+(++hid);hs[best]={pinch:false,pc:0,rc:0,fx:new OE(),fy:new OE(),hist:[],off:null}}
-    used.add(best);const h=hs[best];h.miss=0;h.cx=cx;h.cy=cy;
-    /* pinch oranı: gerçek 3B (dünya) koordinatlarıyla -> el dönse de değişmez */
-    const w=r.worldLandmarks&&r.worldLandmarks[i];let ratio;
-    if(w){const palm=Math.max(f3(w[0],w[9]),f3(w[5],w[17])*1.15,.01);ratio=f3(w[4],w[8])/palm}
-    else{const palm=Math.max(f(lm[0],lm[9]),f(lm[5],lm[17])*1.15,1);ratio=f(lm[4],lm[8])/palm}
-    h.ratio=h.ratio==null?ratio:h.ratio+(ratio-h.ratio)*.7;
-    /* imleç: filtreli orta nokta */
-    const rx=h.fx.f((pts[4][0]+pts[8][0])/2*1000,t0,mc,.04)/1000,ry=h.fy.f((pts[4][1]+pts[8][1])/2*1000,t0,mc,.04)/1000;
-    h.hist.push({t:t0,x:rx,y:ry});while(h.hist.length&&t0-h.hist[0].t>400)h.hist.shift();
-    if(!h.pinch){if(h.ratio<PINCH){if(++h.pc>=2){h.pinch=true;h.pc=0;
-      /* parmaklar kapanırken orta nokta kayar: tıklama noktasını kapanmadan ÖNCEki konuma kilitle */
-      const o=h.hist.find(e=>t0-e.t<=180);if(o)h.off={x:o.x-rx,y:o.y-ry}}}else h.pc=0;h.rc=0}
-    else{if(h.ratio>PINCH+.14){if(++h.rc>=3){h.pinch=false;h.rc=0;h.off=null}}else h.rc=0;h.pc=0}
-    h.x=rx+(h.off?h.off.x:0);h.y=ry+(h.off?h.off.y:0);
-    h.pts=h.pts?pts.map((p,j)=>[h.pts[j][0]+(p[0]-h.pts[j][0])*.65,h.pts[j][1]+(p[1]-h.pts[j][1])*.65]):pts;
+    const px=(pts[4][0]+pts[8][0])/2,py=(pts[4][1]+pts[8][1])/2;
+    let best=null,bd=.3;
+    for(const k in hs){if(used.has(k))continue;const d=Math.hypot(hs[k].x-px,hs[k].y-py);if(d<bd){bd=d;best=k}}
+    if(!best){best='h'+(++hid);hs[best]={x:px,y:py,pinch:false,pc:0,rc:0}}
+    used.add(best);const h=hs[best];h.miss=0;
+    const d=Math.hypot(px-h.x,py-h.y),al=Math.min(.92,.85-.7*SMOOTH+d*12);
+    h.x+=(px-h.x)*al;h.y+=(py-h.y)*al;h.pts=pts;
     {const sz=(f(lm[0],lm[9])+f(lm[5],lm[17]))/vx;h.sz=h.sz?h.sz+(sz-h.sz)*.4:sz}
+    if(!h.pinch){if(ratio<PINCH){if(++h.pc>=2){h.pinch=true;h.pc=0}}else h.pc=0;h.rc=0}
+    else{if(ratio>PINCH+.14){if(++h.rc>=3){h.pinch=false;h.rc=0}}else h.rc=0;h.pc=0}
   });
-  for(const k in hs)if(!used.has(k)){const h=hs[k];h.miss=(h.miss||0)+1;if(h.miss>8)delete hs[k]}
+  for(const k in hs)if(!used.has(k)){const h=hs[k];h.miss=(h.miss||0)+1;if(h.miss>6)delete hs[k]}
   const n=r.landmarks.length;noHand=n?0:noHand+1;
   pst.textContent=(n?n+' el algılandı':noHand>150?'El görünmüyor — ışığı artır, elini kameraya aç':'El görünmüyor')+' · '+Math.round(fpsEMA)+' fps';
 }
@@ -866,12 +829,12 @@ $('go').onclick=async()=>{
     $('warn').textContent='Bu sayfa güvenli (HTTPS) bir adreste değil, bu yüzden Chrome kamerayı vermiyor. Adres şu an: '+location.protocol+'// . Dosyayı HTTPS bir adrese yükleyip oradan aç (Netlify Drop / GitHub Pages).';
     return;
   }
-  $('go').disabled=true;$('go').textContent='İzin bekleniyor…';
+  $('go').disabled=true;$('go').textContent='İzin bekleniyor…';beep(1,.01);
   try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(_){}
   addEventListener('deviceorientation',onOri);
   try{
     const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});
-    try{await s.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:'continuous'},{exposureMode:'continuous'},{whiteBalanceMode:'continuous'}]})}catch(_){}
+    try{await s.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(_){}
     camL.srcObject=s;camR.srcObject=s;await camL.play();camR.play().catch(()=>{});camOn=true;
   }catch(e){
     $('warn').style.display='block';$('warn').textContent='Kamera açılamadı: '+e.name+' – '+e.message;
