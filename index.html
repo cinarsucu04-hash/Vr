@@ -236,6 +236,15 @@ button{touch-action:manipulation}
 .c::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff}
 .c.p::after{display:none}
 .res small{color:#9aa0c8}
+#bTools{display:none;position:fixed;top:max(6px,env(safe-area-inset-top));left:8px;z-index:60;width:34px;height:34px;padding:0;border-radius:50%;background:#12141ccc;border:1px solid #ffffff2a;font-size:15px;opacity:.6}
+#tools{padding-left:44px}#tools.hid{display:none!important}
+#pst{left:10px;bottom:max(8px,env(safe-area-inset-bottom));transform:none;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+#start{overflow-y:auto;justify-content:safe center}
+#start::-webkit-scrollbar{display:none}
+.win.br .chrome{gap:4px;padding:0 6px}
+.win.br .tab{display:none}
+.win.br .tools button{width:30px;height:30px;min-width:30px;font-size:15px}
+.win.br .tools .adr{height:30px;min-width:0;font-size:12px;padding:0 10px}
 </style>
 </head>
 <body>
@@ -243,6 +252,7 @@ button{touch-action:manipulation}
 <div class="eye" id="eL"><div class="view" id="vL"><video id="camL" playsinline muted></video><iframe id="fL" allow="autoplay; encrypted-media; fullscreen"></iframe></div></div>
 <div class="eye" id="eR"><div class="view" id="vR"><video id="camR" playsinline muted></video><iframe id="fR" allow="autoplay; encrypted-media; fullscreen"></iframe></div></div>
 <div id="tools"><button id="bMode">Tek ekran</button><button id="bDm">Derinlik −</button><button id="bDp">Derinlik +</button><button id="bBring">Pencereleri getir</button><button id="bFs">Tam ekran</button><button id="bDepth">El derinliği: Açık</button><button id="bSet">⚙ Ayarlar</button></div>
+<button id="bTools" title="Menü">☰</button>
 <div id="pst"></div>
 <div id="start">
   <svg class="logo" viewBox="0 0 72 44" fill="none" stroke="#fff" stroke-width="3"><rect x="3" y="6" width="66" height="32" rx="16" fill="url(#lg)"/><circle cx="24" cy="22" r="9"/><circle cx="48" cy="22" r="9"/><defs><linearGradient id="lg" x1="0" x2="1"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#00e0c6"/></linearGradient></defs></svg>
@@ -314,8 +324,8 @@ const clock=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+
 const APPS={
  dock:{title:'',tb:false,nopill:true,dock:true,wm:1.45,ar:.1,x:.5,y:.9,s:1,html:()=>`<div class="dock"><div class="chip"><span class="clk">${clock()}</span><span>📶</span><span>🔋</span></div>
    ${dk('open:chrome','chrome','Chrome')}${dk('open:yt','yt','YouTube')}${dk('open:play','play','Play Store')}${dk('open:kb','kb','Klavye')}${dk('open:env','env','Ortam')}${dk('reset','reset','Sıfırla')}</div>`},
- chrome:{title:'Yeni sekme',type:'rb',browser:'google.com',fav:'#4285f4',wm:1.55,ar:.6,x:.5,y:.4,s:1,html:()=>`
-   <div class="rbt"><div class="q empty" data-act="focus">Adres yaz veya ara…</div><button data-act="rgo">Git</button><button data-act="rkb" id="rkb">⌨ Sayfa</button><button data-act="rzo">🔍−</button><button data-act="rzi">🔍+</button></div>
+ chrome:{title:'Yeni sekme',type:'rb',browser:'duckduckgo.com',fav:'#4285f4',wm:1.5,ar:.58,x:.5,y:.5,s:1,html:()=>`
+   <div class="rbt"><div class="q empty" data-act="focus">Adres / ara…</div><button data-act="rgo">Git</button><button data-act="rkb" id="rkb">⌨ Sayfa</button><button data-act="rzo">🔍−</button><button data-act="rzi">🔍+</button></div>
    <div class="rbq"><button data-act="rgoto" data-u="duckduckgo.com">🔎 Ara</button><button data-act="rgoto" data-u="youtube.com">▶ YouTube</button><button data-act="rgoto" data-u="tr.wikipedia.org">📖 Vikipedi</button><button data-act="rgoto" data-u="bing.com">🅱 Bing</button><button data-act="rgoto" data-u="openstreetmap.org">🗺 Harita</button></div>
    <div class="rv"><img alt=""><div class="st">Sunucuya bağlanılıyor…</div></div>`},
  play:{title:'Google Play',type:'play',browser:'play.google.com/store',fav:'#00c27a',wm:1.3,ar:.62,x:.5,y:.4,s:1,html:()=>`
@@ -350,7 +360,7 @@ function openWin(key,custom){
   if(ex){ex.el.style.zIndex=++z;return ex}
   const a=APPS[key];
   const el=document.createElement('div');el.className='win';
-  const chromeHtml=`<div class="chrome"><div class="tools"><button data-act="back">‹</button><button data-act="noop">›</button><button data-act="reload">⟳</button><div class="tab"><i style="background:${a.fav||'#888'}"></i><span>${a.title}</span></div><div class="adr">${a.browser||''}</div><button data-act="minus">−</button><button data-act="plus">+</button><button data-act="full" title="Tam ekran">⤢</button><button class="x" data-act="close">✕</button></div></div>
+  const chromeHtml=`<div class="chrome"><div class="tools"><button data-act="back">‹</button><button data-act="reload">⟳</button><div class="tab"><i style="background:${a.fav||'#888'}"></i><span>${a.title}</span></div><div class="adr">${a.browser||''}</div><button data-act="minus">−</button><button data-act="plus">+</button><button data-act="full" title="Tam ekran">⤢</button><button class="x" data-act="close">✕</button></div></div>
   `;
   const tbHtml=a.tb===false?'':a.browser?chromeHtml:`<div class="tb"><b>${a.title}</b><button data-act="minus">−</button><button data-act="plus">+</button><button data-act="full" title="Tam ekran">⤢</button><button class="x" data-act="close">✕</button></div>`;
   el.innerHTML=`${tbHtml}<div class="body">${a.html()}<div class="conf"><span>Pencere kapatılsın mı?</span><div><button class="ok" data-act="yes">✓ Onayla</button><button class="no" data-act="no">✕ İptal</button></div></div></div>${a.nopill?'':'<div class="pill"><i></i></div>'}${a.dock?'':'<div class="rz"></div>'}`;
@@ -371,7 +381,7 @@ hc.width=innerWidth;hc.height=innerHeight;
 /* ---------- Metin girişi ---------- */
 function renderQ(w){
   const q=w.el.querySelector('.q');if(!q)return;
-  const ph=w.type==='yt'?'YouTube linki yapıştır / yaz…':w.type==='play'?'Oyun veya uygulama ara…':w.type==='rb'?(w.kbPage?'Sayfaya yazılıyor…':'Adres yaz veya ara…'):'Aramak için dokun ve yaz…';
+  const ph=w.type==='yt'?'YouTube linki yapıştır / yaz…':w.type==='play'?'Oyun veya uygulama ara…':w.type==='rb'?(w.kbPage?'Sayfaya yazılıyor…':'Adres / ara…'):'Aramak için dokun ve yaz…';
   q.textContent=w.q?w.q+(focused===w?' |':''):ph;
   q.classList.toggle('empty',!w.q);q.classList.toggle('act',focused===w);
 }
@@ -645,6 +655,11 @@ reset();
 }else{
 
 let stereo=true,disp=8,camOn=false,landmarker=null,lastT=-1;
+let DEPTH=true,hid=0,lastDet=0,fpsEMA=0,noHand=0;
+const CFG=(()=>{try{return JSON.parse(localStorage.getItem('vrcfg')||'{}')}catch(_){return {}}})();
+let PINCH=CFG.pinch??.28,SMOOTH=CFG.smooth??.5,FOV=CFG.fov??62;
+const cfgSave=()=>{try{localStorage.setItem('vrcfg',JSON.stringify({pinch:PINCH,smooth:SMOOTH,fov:FOV}))}catch(_){}};
+
 const fL=$('fL'),fR=$('fR'),vL=$('vL'),camL=$('camL'),camR=$('camR'),pst=$('pst');
 const send=m=>{for(const f of [fL,fR]){try{f.contentWindow.postMessage(m,'*')}catch(_){}}};
 function applyMode(){
@@ -677,6 +692,7 @@ $('sPinch').value=Math.round(PINCH*100);$('sSmooth').value=Math.round(SMOOTH*100
 $('sPinch').oninput=e=>{PINCH=e.target.value/100;cfgSave()};
 $('sSmooth').oninput=e=>{SMOOTH=e.target.value/100;cfgSave()};
 $('sFov').oninput=e=>{FOV=130-e.target.value;cfgSave()};
+$('bTools').onclick=()=>{const t=$('tools');t.classList.toggle('hid');if(t.classList.contains('hid'))$('set').style.display='none'};
 $('bSet').onclick=()=>{const p=$('set');p.style.display=p.style.display==='block'?'none':'block'};
 $('bDepth').onclick=()=>{DEPTH=!DEPTH;$('bDepth').textContent='El derinliği: '+(DEPTH?'Açık':'Kapalı')};
 $('bFs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}}catch(_){}};
@@ -698,10 +714,6 @@ function onOri(e){
   HEAD.yaw+=d*.35;HEAD.yaw=((HEAD.yaw%360)+540)%360-180;
   HEAD.pitch+=(pitch-hp0-HEAD.pitch)*.35;
 }
-let DEPTH=true,hid=0,lastDet=0,fpsEMA=0,noHand=0;
-const CFG=(()=>{try{return JSON.parse(localStorage.getItem('vrcfg')||'{}')}catch(_){return {}}})();
-let PINCH=CFG.pinch??.28,SMOOTH=CFG.smooth??.5,FOV=CFG.fov??62;
-const cfgSave=()=>{try{localStorage.setItem('vrcfg',JSON.stringify({pinch:PINCH,smooth:SMOOTH,fov:FOV}))}catch(_){}};
 const hs={};
 async function loadHands(){
   pst.textContent='El modeli yükleniyor…';
@@ -765,7 +777,7 @@ $('go').onclick=async()=>{
     $('warn').style.display='block';$('warn').textContent='Kamera açılamadı: '+e.name+' – '+e.message;
     $('go').disabled=false;$('go').textContent='Tekrar dene';return;
   }
-  $('start').style.display='none';$('tools').style.display='flex';pst.style.display='block';
+  $('start').style.display='none';$('tools').style.display='flex';$('bTools').style.display='block';setTimeout(()=>$('tools').classList.add('hid'),8000);pst.style.display='block';
   try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(_){}
   applyMode();
   loadHands().catch(e=>pst.textContent='El modeli yüklenemedi (internet gerekir): '+e.message);
