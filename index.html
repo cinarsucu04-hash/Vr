@@ -252,9 +252,12 @@ button{touch-action:manipulation}
 html.child #touch{display:none}
 #pst{pointer-events:none}
 .pill{position:relative}
-.pill::before{content:'';position:absolute;left:0;right:0;top:-10px;bottom:-14px}
+.pill::before{content:'';position:absolute;left:0;right:0;top:-16px;bottom:-20px}
 .pill i{height:8px}
 .win.isdock{z-index:9000!important}
+.rerr{position:absolute;left:10px;right:10px;bottom:14px;padding:8px 12px;border-radius:12px;background:#5a1428ee;color:#fff;font-size:13px;z-index:2;pointer-events:none;text-align:center}
+#srv0{width:min(420px,90vw);padding:10px 14px;border-radius:999px;border:1px solid #ffffff2a;background:#ffffff12;color:#fff;font:inherit;font-size:13px;text-align:center}
+#set input[type=text]{padding:6px 10px;border-radius:10px;border:1px solid #ffffff2a;background:#ffffff12;color:#fff;font-size:12px}
 </style>
 </head>
 <body>
@@ -271,12 +274,13 @@ html.child #touch{display:none}
   <p class="sub">Telefonu yatay tut ve gözlüğe tak. Arka kamera önünü gösterir, pencereler odanda havada durur.</p>
   <div class="gcards">
     <div><i>🤏</i><b>Pinch</b><span>Baş + işaret parmağını birleştir = tıkla</span></div>
-    <div><i>✊</i><b>Tut ve taşı</b><span>Birleştirip yarım saniye tut, sonra götür</span></div>
+    <div><i>✊</i><b>Tut ve taşı</b><span>Alttaki beyaz çizgiyi birleştirip tut, sonra götür</span></div>
     <div><i>👐</i><b>İki el</b><span>İki elle tutup aç / kapat = boyut</span></div>
     <div><i>⌟</i><b>Köşe</b><span>Sağ alt köşeyi tutup sürükle = boyut</span></div>
   </div>
   <div class="tips"><span>📱 Yatay tut</span><span>💡 İyi ışık</span><span>🖐 Elini kameraya aç</span></div>
   <button id="go">Kameraya izin ver ve başla</button>
+  <input id="srv0" type="text" placeholder="Tarayıcı sunucusu (örn. uygulamam.onrender.com) — boşsa bu adres" autocapitalize="off" autocorrect="off" spellcheck="false">
   <div id="warn"></div>
 </div>
 <!-- çocuk: her göz için aynı arayüz -->
@@ -289,6 +293,7 @@ html.child #touch{display:none}
 <label>Pinch kolaylığı<input id="sPinch" type="range" min="18" max="40"></label>
 <label>El yumuşatma<input id="sSmooth" type="range" min="0" max="90"></label>
 <label>Baş hareketi hızı<input id="sFov" type="range" min="40" max="90"></label>
+<label>Tarayıcı sunucusu<input id="sSrv" type="text" placeholder="uygulamam.onrender.com" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
 <small>Pinch zor geliyorsa sağa, tıklama kendiliğinden oluyorsa sola çek.</small></div>
 <script type="module">
 const EYE=new URLSearchParams(location.search).get('eye');
@@ -335,7 +340,7 @@ const clock=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+
 const APPS={
  dock:{title:'',tb:false,nopill:true,dock:true,wm:1.45,ar:.1,x:.5,y:.9,s:1,html:()=>`<div class="dock"><div class="chip"><span class="clk">${clock()}</span><span>📶</span><span>🔋</span></div>
    ${dk('open:chrome','chrome','Chrome')}${dk('open:yt','yt','YouTube')}${dk('open:play','play','Play Store')}${dk('open:kb','kb','Klavye')}${dk('open:env','env','Ortam')}${dk('reset','reset','Sıfırla')}</div>`},
- chrome:{title:'Yeni sekme',type:'rb',browser:'duckduckgo.com',fav:'#4285f4',wm:1.5,ar:.58,x:.5,y:.5,s:1,html:()=>`
+ chrome:{title:'Yeni sekme',type:'rb',browser:'duckduckgo.com',fav:'#4285f4',wm:1.5,ar:.58,x:.5,y:.42,s:.9,html:()=>`
    <div class="rbt"><div class="q empty" data-act="focus">Adres / ara…</div><button data-act="rgo">Git</button><button data-act="rkb" id="rkb">⌨ Sayfa</button><button data-act="rzo">🔍−</button><button data-act="rzi">🔍+</button></div>
    <div class="rbq"><button data-act="rgoto" data-u="duckduckgo.com">🔎 Ara</button><button data-act="rgoto" data-u="youtube.com">▶ YouTube</button><button data-act="rgoto" data-u="tr.wikipedia.org">📖 Vikipedi</button><button data-act="rgoto" data-u="bing.com">🅱 Bing</button><button data-act="rgoto" data-u="openstreetmap.org">🗺 Harita</button></div>
    <div class="rv"><img alt=""><div class="st">Sunucuya bağlanılıyor…</div></div>`},
@@ -348,7 +353,7 @@ const APPS={
    <div class="row" style="padding-top:8px"><button data-act="yt:back">⏪ 10</button><button data-act="yt:play">⏯</button><button data-act="yt:fwd">10 ⏩</button><button data-act="yt:vd">🔉</button><button data-act="yt:vu">🔊</button></div>
    <div class="row">${VIDS.map((v,i)=>`<button data-act="yt:pick${i}" style="background:#1b2050">${v[0]}</button>`).join('')}</div>
    <div class="q empty" data-act="focus" style="margin-top:0">YouTube linki yapıştır / yaz…</div>`},
- kb:{title:'Klavye',wm:1.45,ar:.5,x:.5,y:.68,s:1,html:kbHtml},
+ kb:{title:'Klavye',wm:1.45,ar:.5,x:.5,y:.52,s:.85,html:kbHtml},
  env:{title:'Ortamlar (360°)',wm:.8,ar:.6,x:.5,y:.45,s:.9,html:()=>`<div class="list">
    <button data-act="env:real" class="on">Gerçek ortam (kamera)</button>
    <button data-act="env:sea">Deniz kenarı</button>
@@ -471,7 +476,17 @@ function rmap(rv,x,y){const r=rv.getBoundingClientRect(),im=rv.querySelector('im
 function rframe(u){document.querySelectorAll('.rv').forEach(v=>{const st=v.querySelector('.st');if(st)st.remove();v.querySelector('img').src=u})}
 function rmeta(m){for(const w of wins)if(w.type==='rb'){
   if(m.status){const st=w.el.querySelector('.rv .st');if(st)st.textContent=m.status}
-  if(m.url){setAdr(w,m.url.replace(/^https?:\/\//,''));const t=w.el.querySelector('.tab span');if(t)t.textContent=m.title||m.url}}}
+  if(m.url){setAdr(w,m.url.replace(/^https?:\/\//,''));const t=w.el.querySelector('.tab span');if(t)t.textContent=m.title||m.url}
+  if(m.err&&!w.el.querySelector('.rv .st')){
+    const rv=w.el.querySelector('.rv');let bn=rv.querySelector('.rerr');
+    if(!bn){bn=document.createElement('div');bn.className='rerr';rv.append(bn)}
+    bn.textContent=m.err;clearTimeout(w._et);w._et=setTimeout(()=>bn.remove(),6000)}
+  if(m.edit!=null){
+    /* yazı alanına tıklandı -> klavyeyi otomatik aç ve yazıyı sayfaya yönlendir */
+    const kbBtn=w.el.querySelector('[data-act="rkb"]');
+    if(m.edit){if(!w.kbPage){w.kbPage=true;w.kbAuto=true}if(kbBtn)kbBtn.classList.add('on');renderQ(w);focusWin(w)}
+    else if(w.kbAuto&&w.kbPage){w.kbPage=false;w.kbAuto=false;if(kbBtn)kbBtn.classList.remove('on');renderQ(w)}}
+}}
 function scrollBy(w,d){const s=w.el.querySelector('.scroll');if(s)s.scrollTop+=d}
 function askGo(w,text,url){
   w.pending=url;const c=w.el.querySelector('.conf');c.querySelector('span').textContent=text;c.classList.add('on');
@@ -549,12 +564,16 @@ function pinchStart(h){
     return;
   }
   if(u.win)u.win.el.style.zIndex=++z;
+  const grabIt=w=>{h.grab=w;h.sz0=h.sz;h.s0=w.s;h.off={dx:(w.x-OX)*innerWidth-h.x,dy:(w.y-OY)*innerHeight-h.y}};
+  /* diğer el bu pencereyi tutuyorsa ikinci el katılır (iki elle boyutlandırma) */
+  if(u.win&&Object.values(hands).some(o=>o!==h&&o.pinch&&o.grab===u.win)){grabIt(u.win);return}
   const rzE=u.el&&u.el.closest('.rz');
-  if(rzE&&u.win){const cx=(u.win.x-OX)*innerWidth,cy=(u.win.y-OY)*innerHeight;h.rz={win:u.win,d0:Math.max(Math.hypot(h.x-cx,h.y-cy),40),s0:u.win.s};u.win.el.style.zIndex=++z;return}
+  if(rzE&&u.win){const cx=(u.win.x-OX)*innerWidth,cy=(u.win.y-OY)*innerHeight;h.rz={win:u.win,d0:Math.max(Math.hypot(h.x-cx,h.y-cy),40),s0:u.win.s};return}
+  /* pencereyi SADECE alttaki beyaz çizgi taşır (dock'un çizgisi yok, onu kendi gövdesinden tut) */
+  if(u.win&&((u.el&&u.el.closest('.pill'))||u.win.a.dock)){grabIt(u.win);return}
   const rvEl=u.el&&u.el.closest('.rv');
   if(rvEl){h.rv={el:rvEl,win:u.win,t0:now,x0:h.x,y0:h.y,ly:h.y,moved:false};return}
-  if(u.sc){h.scroll=u.sc;h.scWin=u.win;h.t0=now;h.sx=h.x;h.sy=h.y;h.ly=h.y;return}
-  if(u.win){h.grab=u.win;h.sz0=h.sz;h.s0=u.win.s;h.off={dx:(u.win.x-OX)*innerWidth-h.x,dy:(u.win.y-OY)*innerHeight-h.y}}
+  if(u.sc){h.scroll=u.sc;h.ly=h.y}
 }
 const CONN=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const oc=document.createElement('canvas'),ox=oc.getContext('2d');
@@ -583,11 +602,8 @@ function updateHands(){
   const hs=Object.values(hands);
   for(const h of hs){
     if(h.pinch&&!h.was)pinchStart(h);
-    {const now=performance.now(),hold=(w)=>{h.grab=w;h.sz0=h.sz;h.s0=w.s;h.off={dx:(w.x-OX)*innerWidth-h.x,dy:(w.y-OY)*innerHeight-h.y};w.el.style.zIndex=++z;ripple(h.x,h.y)};
-      if(h.rv&&h.pinch&&!h.rv.moved&&h.rv.win&&now-h.rv.t0>500){const w=h.rv.win;h.rv=null;hold(w)}
-      if(h.scroll&&h.pinch&&h.scWin){if(Math.hypot(h.x-h.sx,h.y-h.sy)>26)h.scWin=null;else if(now-h.t0>500){const w=h.scWin;h.scroll=null;h.scWin=null;hold(w)}}}
     if(h.rz&&h.pinch){const w=h.rz.win,d=Math.hypot(h.x-(w.x-OX)*innerWidth,h.y-(w.y-OY)*innerHeight);w.s=clamp(h.rz.s0*d/h.rz.d0,.4,2.4);layout(w)}
-    if(h.rv&&h.pinch){if(Math.hypot(h.x-h.rv.x0,h.y-h.rv.y0)>26)h.rv.moved=true;
+    if(h.rv&&h.pinch){if(Math.hypot(h.x-h.rv.x0,h.y-h.rv.y0)>40)h.rv.moved=true;
       if(h.rv.moved){const d=h.rv.ly-h.y;if(Math.abs(d)>3){rsend({t:'wheel',dy:d*2.2});h.rv.ly=h.y}}}
     if(!h.pinch&&h.was){if(h.rv&&!h.rv.moved){const p=rmap(h.rv.el,h.rv.x0,h.rv.y0);rsend({t:'click',x:p.x,y:p.y})}h.rv=null;h.rz=null;h.grab=null;h.scroll=null}
     h.was=h.pinch;
@@ -691,8 +707,8 @@ reset();
 let stereo=true,disp=8,camOn=false,landmarker=null,lastT=-1;
 let DEPTH=true,hid=0,lastDet=0,fpsEMA=0,noHand=0;
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem('vrcfg')||'{}')}catch(_){return {}}})();
-let PINCH=CFG.pinch??.28,SMOOTH=CFG.smooth??.5,FOV=CFG.fov??62;
-const cfgSave=()=>{try{localStorage.setItem('vrcfg',JSON.stringify({pinch:PINCH,smooth:SMOOTH,fov:FOV}))}catch(_){}};
+let PINCH=CFG.pinch??.28,SMOOTH=CFG.smooth??.5,FOV=CFG.fov??62,SRV=CFG.server||'';
+const cfgSave=()=>{try{localStorage.setItem('vrcfg',JSON.stringify({pinch:PINCH,smooth:SMOOTH,fov:FOV,server:SRV}))}catch(_){}};
 
 const fL=$('fL'),fR=$('fR'),vL=$('vL'),camL=$('camL'),camR=$('camR'),pst=$('pst');
 const send=m=>{for(const f of [fL,fR]){try{f.contentWindow.postMessage(m,'*')}catch(_){}}};
@@ -710,22 +726,41 @@ addEventListener('message',e=>{
   if(d&&d.type==='rb'&&e.source===fL.contentWindow){if(ws&&ws.readyState===1)ws.send(JSON.stringify(d.m));return}
   if(d&&d.type==='go'&&typeof d.url==='string'&&/^https:\/\/(play\.google\.com|www\.google\.com)\//.test(d.url))location.href=d.url;
 });
-let ws=null,wsT=0;
+let ws=null,wsT=0,pendF=null,frT=0;
+const cleanSrv=v=>String(v||'').trim().replace(/^(https?|wss?):\/\//i,'').replace(/\/.*$/,'');
+function flushF(){
+  frT=0;if(!pendF)return;
+  window._lf=performance.now();
+  const u=URL.createObjectURL(new Blob([pendF],{type:'image/jpeg'}));pendF=null;
+  send({type:'frame',url:u});const o=window._lu;window._lu=u;if(o)setTimeout(()=>URL.revokeObjectURL(o),1500);
+}
 function connectRB(){
-  const P=new URLSearchParams(location.search),srv=P.get('server');
+  const P=new URLSearchParams(location.search),srv=cleanSrv(P.get('server')||SRV);
   const base=srv?'wss://'+srv:(location.protocol==='https:'?'wss://':'ws://')+location.host;
-  const msg=t=>send({type:'rmeta',m:{status:t}});
+  const msg=t=>send({type:'rmeta',m:{status:t,err:t}});
+  let opened=false;
   try{ws=new WebSocket(base+'/ws?t='+encodeURIComponent(P.get('t')||''))}catch(_){msg('Sunucu adresi geçersiz');return}
   ws.binaryType='arraybuffer';
-  ws.onopen=()=>{msg('Tarayıcı hazırlanıyor…')};
-  ws.onmessage=ev=>{if(typeof ev.data==='string'){try{send({type:'rmeta',m:JSON.parse(ev.data)})}catch(_){}}else{const n=performance.now();if(n-(window._lf||0)<85)return;window._lf=n;const u=URL.createObjectURL(new Blob([ev.data],{type:'image/jpeg'}));send({type:'frame',url:u});const o=window._lu;window._lu=u;if(o)setTimeout(()=>URL.revokeObjectURL(o),1500)}};
-  ws.onclose=()=>{msg('Sunucuya bağlanılamadı. Sayfayı server.js çalışan adresten aç (ya da ?server=adres ekle).');clearTimeout(wsT);wsT=setTimeout(connectRB,4000)};
+  ws.onopen=()=>{opened=true;msg('Tarayıcı hazırlanıyor…')};
+  ws.onmessage=ev=>{
+    if(typeof ev.data==='string'){try{send({type:'rmeta',m:JSON.parse(ev.data)})}catch(_){}return}
+    /* en son kare asla atılmaz: sadece sıklık sınırlanır (eskiden son kare düşünce ekran eski halde kalıyordu) */
+    pendF=ev.data;if(!frT)frT=setTimeout(flushF,Math.max(0,70-(performance.now()-(window._lf||0))));
+  };
+  ws.onclose=ev=>{
+    msg(opened?('Bağlantı koptu'+(ev.reason?' ('+ev.reason+')':'')+', yeniden deneniyor…')
+      :('Tarayıcı sunucusuna bağlanılamadı ('+(srv||location.host)+'). Sunucu adresini ⚙ Ayarlar ya da ilk ekrandan gir; sunucu uyuyorsa birkaç saniye bekle.'));
+    clearTimeout(wsT);wsT=setTimeout(connectRB,4000);
+  };
 }
 setTimeout(connectRB,1200);
 $('sPinch').value=Math.round(PINCH*100);$('sSmooth').value=Math.round(SMOOTH*100);$('sFov').value=130-FOV;
 $('sPinch').oninput=e=>{PINCH=e.target.value/100;cfgSave()};
 $('sSmooth').oninput=e=>{SMOOTH=e.target.value/100;cfgSave()};
 $('sFov').oninput=e=>{FOV=130-e.target.value;cfgSave()};
+$('sSrv').value=$('srv0').value=SRV;
+const setSrv=e=>{SRV=cleanSrv(e.target.value);$('sSrv').value=$('srv0').value=SRV;cfgSave();clearTimeout(wsT);if(ws)try{ws.close()}catch(_){}else wsT=setTimeout(connectRB,300)};
+$('sSrv').onchange=setSrv;$('srv0').onchange=setSrv;
 $('bTools').onclick=()=>{const t=$('tools');t.classList.toggle('hid');if(t.classList.contains('hid'))$('set').style.display='none'};
 $('bSet').onclick=()=>{const p=$('set');p.style.display=p.style.display==='block'?'none':'block'};
 $('bDepth').onclick=()=>{DEPTH=!DEPTH;$('bDepth').textContent='El derinliği: '+(DEPTH?'Açık':'Kapalı')};
