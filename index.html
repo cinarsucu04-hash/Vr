@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#05060f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🥽%3C/text%3E%3C/svg%3E">
 <title>El VR – Gözlük Modu</title>
 <script>if(new URLSearchParams(location.search).get('eye'))document.documentElement.classList.add('child')</script>
 <style>
@@ -191,6 +193,49 @@ button:active{transform:scale(.95)}
 #set label{display:block;margin-top:10px}#set input{display:block;width:100%;margin-top:6px}#set small{display:block;margin-top:10px;color:#9aa0c8;line-height:1.4}
 .guide{list-style:none;padding:0;margin:14px auto;max-width:430px;text-align:left;font-size:14px;line-height:1.55;color:#c4c9ee}
 .guide li{margin:5px 0}
+
+/* ===== Tüm site cilası v2 ===== */
+html{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+#start{overflow:hidden;isolation:isolate}
+#start::before,#start::after{content:'';position:absolute;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.45;animation:drift 14s ease-in-out infinite alternate}
+#start::before{left:-20vmax;top:-25vmax;background:#5b3df5}
+#start::after{right:-22vmax;bottom:-28vmax;background:#00b8a9;animation-delay:-6s}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+#start .logo{width:84px;filter:drop-shadow(0 8px 24px #7c5cff88);animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+#start h1{font-size:clamp(34px,7vw,56px);margin-top:-4px}
+#start .sub{font-size:15px;color:#b4bae6;max-width:520px;line-height:1.5}
+.gcards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:760px;width:100%;margin:6px 0}
+.gcards div{padding:14px 10px;border-radius:20px;background:#ffffff0f;border:1px solid #ffffff1f;backdrop-filter:blur(12px);text-align:center}
+.gcards i{display:block;font-style:normal;font-size:28px;margin-bottom:6px}
+.gcards b{display:block;font-size:14px;color:#fff}.gcards span{display:block;margin-top:4px;font-size:12px;line-height:1.35;color:#aab1dc}
+.tips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tips span{padding:6px 12px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff1c;font-size:12px;color:#d6dafc}
+@media(max-width:620px){.gcards{grid-template-columns:1fr 1fr}}
+@media(max-height:430px){#start{gap:8px;padding:12px}#start .logo{width:52px}.gcards{grid-template-columns:repeat(4,1fr);margin:0}.gcards span{display:none}.gcards i{font-size:22px;margin:0}.tips{display:none}#start .sub{font-size:13px}}
+#go:active{transform:scale(.97)}
+#tools{top:max(6px,env(safe-area-inset-top));max-width:96vw;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+#tools::-webkit-scrollbar{display:none}#tools button{flex:none}
+#pst{bottom:max(6px,env(safe-area-inset-bottom))}
+#pst::before{content:'';display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#4dffa6;box-shadow:0 0 8px #4dffa6}
+#set input{accent-color:#7c5cff}#set b{font-size:15px}
+.win:not(.br):not(.isdock)::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,#ffffff10,transparent 38%)}
+.win.isdock{overflow:visible}
+.dk{position:relative}
+.dk.hover span{display:block;position:absolute;bottom:58px;left:50%;transform:translateX(-50%);padding:4px 11px;border-radius:999px;background:#12141cf2;border:1px solid #ffffff2a;font-size:12px;white-space:nowrap;box-shadow:0 6px 18px #000a;z-index:9}
+.sc button{gap:8px;font-weight:600}
+.sc button svg{box-sizing:content-box;padding:11px;border-radius:18px;background:linear-gradient(145deg,#5a87ff,#2f55c9);box-shadow:0 6px 14px #0007}
+.sc button:nth-child(2) svg{background:linear-gradient(145deg,#ff6a88,#c2385a)}
+.sc button:nth-child(3) svg{background:linear-gradient(145deg,#10c98a,#00875a)}
+.sc button:nth-child(4) svg{background:linear-gradient(145deg,#ffb347,#e0761a)}
+.sc button:nth-child(5) svg{background:linear-gradient(145deg,#b07cff,#6a3fd6)}
+.sc button:nth-child(6) svg{background:linear-gradient(145deg,#38d3ff,#1b8fc4)}
+.vid{border-radius:0 0 22px 22px;overflow:hidden}
+.c{background:#ffffff18;transition:width .12s,height .12s,margin .12s}
+.c::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff}
+.c.p::after{display:none}
+.res small{color:#9aa0c8}
 </style>
 </head>
 <body>
@@ -200,10 +245,17 @@ button:active{transform:scale(.95)}
 <div id="tools"><button id="bMode">Tek ekran</button><button id="bDm">Derinlik −</button><button id="bDp">Derinlik +</button><button id="bBring">Pencereleri getir</button><button id="bFs">Tam ekran</button><button id="bDepth">El derinliği: Açık</button><button id="bSet">⚙ Ayarlar</button></div>
 <div id="pst"></div>
 <div id="start">
-  <h1>VR gözlük modu</h1>
-  <p>Telefonu yatay tut ve gözlüğe tak. Arka kamera önünü iki göze gösterir, pencereler havada durur. Ellerini arka kameraya göster: baş + işaret parmağı (çimdik) = tıklama/tutma, iki elle çimdikleyip aç/kapat = büyüt/küçült.</p>
-  <ul class="guide"><li>🤏 <b>Pinch:</b> baş + işaret parmağını birleştir = tıkla</li><li>✊ <b>Basılı tut:</b> pencereyi her yerinden tut ve taşı. Elini yaklaştır/uzaklaştır = boyut</li><li>👐 <b>İki el:</b> iki elle tutup aç/kapat = büyüt/küçült</li><li>⌟ <b>Köşe:</b> sağ alt köşeyi tutup sürükle</li><li>💡 İyi ışıkta, elini kameraya açık göster</li></ul>
-<button id="go">Kameraya izin ver ve başla</button>
+  <svg class="logo" viewBox="0 0 72 44" fill="none" stroke="#fff" stroke-width="3"><rect x="3" y="6" width="66" height="32" rx="16" fill="url(#lg)"/><circle cx="24" cy="22" r="9"/><circle cx="48" cy="22" r="9"/><defs><linearGradient id="lg" x1="0" x2="1"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#00e0c6"/></linearGradient></defs></svg>
+  <h1>El VR</h1>
+  <p class="sub">Telefonu yatay tut ve gözlüğe tak. Arka kamera önünü gösterir, pencereler odanda havada durur.</p>
+  <div class="gcards">
+    <div><i>🤏</i><b>Pinch</b><span>Baş + işaret parmağını birleştir = tıkla</span></div>
+    <div><i>✊</i><b>Tut ve taşı</b><span>Birleştirip yarım saniye tut, sonra götür</span></div>
+    <div><i>👐</i><b>İki el</b><span>İki elle tutup aç / kapat = boyut</span></div>
+    <div><i>⌟</i><b>Köşe</b><span>Sağ alt köşeyi tutup sürükle = boyut</span></div>
+  </div>
+  <div class="tips"><span>📱 Yatay tut</span><span>💡 İyi ışık</span><span>🖐 Elini kameraya aç</span></div>
+  <button id="go">Kameraya izin ver ve başla</button>
   <div id="warn"></div>
 </div>
 <!-- çocuk: her göz için aynı arayüz -->
