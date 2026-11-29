@@ -245,6 +245,16 @@ button{touch-action:manipulation}
 .win.br .tab{display:none}
 .win.br .tools button{width:30px;height:30px;min-width:30px;font-size:15px}
 .win.br .tools .adr{height:30px;min-width:0;font-size:12px;padding:0 10px}
+
+/* ===== Dokunma düzeltmesi: dokunuşlar üst katmanda yakalanır, iki göze iletilir ===== */
+.view iframe{pointer-events:none}
+#touch{position:fixed;inset:0;z-index:40;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html.child #touch{display:none}
+#pst{pointer-events:none}
+.pill{position:relative}
+.pill::before{content:'';position:absolute;left:0;right:0;top:-10px;bottom:-14px}
+.pill i{height:8px}
+.win.isdock{z-index:9000!important}
 </style>
 </head>
 <body>
@@ -254,6 +264,7 @@ button{touch-action:manipulation}
 <div id="tools"><button id="bMode">Tek ekran</button><button id="bDm">Derinlik −</button><button id="bDp">Derinlik +</button><button id="bBring">Pencereleri getir</button><button id="bFs">Tam ekran</button><button id="bDepth">El derinliği: Açık</button><button id="bSet">⚙ Ayarlar</button></div>
 <button id="bTools" title="Menü">☰</button>
 <div id="pst"></div>
+<div id="touch"></div>
 <div id="start">
   <svg class="logo" viewBox="0 0 72 44" fill="none" stroke="#fff" stroke-width="3"><rect x="3" y="6" width="66" height="32" rx="16" fill="url(#lg)"/><circle cx="24" cy="22" r="9"/><circle cx="48" cy="22" r="9"/><defs><linearGradient id="lg" x1="0" x2="1"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#00e0c6"/></linearGradient></defs></svg>
   <h1>El VR</h1>
@@ -612,19 +623,41 @@ function updateHands(){
   for(const k in hands)if(hands[k].dead)delete hands[k];
 }
 
-/* ---------- Test yedeği: başlık çubuğu / çubuk ile sürükle ---------- */
-stage.addEventListener('pointerdown',e=>{
-  const rzB=e.target.closest('.rz');
-  if(rzB){const win=rzB.closest('.win')._w;rzB.setPointerCapture(e.pointerId);win.el.style.zIndex=++z;
-    hands['p'+e.pointerId]={x:e.clientX,y:e.clientY,pinch:true,was:true,rz:{win,d0:Math.max(Math.hypot(e.clientX-(win.x-OX)*innerWidth,e.clientY-(win.y-OY)*innerHeight),40),s0:win.s}};return}
-  const t=e.target.closest('.tb,.pill,.tabs,.chrome');if(!t||e.target.closest('button'))return;
-  t.setPointerCapture(e.pointerId);
-  const win=t.closest('.win')._w;win.el.style.zIndex=++z;
-  hands['p'+e.pointerId]={x:e.clientX,y:e.clientY,pinch:true,was:true,grab:win,off:{dx:(win.x-OX)*innerWidth-e.clientX,dy:(win.y-OY)*innerHeight-e.clientY}};
-});
-stage.addEventListener('pointermove',e=>{const h=hands['p'+e.pointerId];if(h){h.x=e.clientX;h.y=e.clientY}});
-const up=e=>{const h=hands['p'+e.pointerId];if(h){h.pinch=false;h.dead=true}};
-stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+/* ---------- Dokunmatik ekran ----------
+   Dokunma = tıklama. Pencere SADECE alttaki beyaz çizgiyle (.pill) sürüklenir.
+   Uzak tarayıcıda: dokun = tıkla, kaydır = sayfayı kaydır. */
+const touches={};
+function ptr(d){
+  const x=d.x*innerWidth,y=d.y*innerHeight,id='t'+d.id;
+  if(d.ph==='down'){
+    const u=under(x,y),el=u.el,t=touches[id]={x0:x,y0:y,lx:x,ly:y,moved:false,btn:u.btn,win:u.win,kind:'tap'};
+    if(u.win)u.win.el.style.zIndex=++z;
+    if(el&&u.win){
+      const w=u.win;
+      if(el.closest('.rz')){const cx=(w.x-OX)*innerWidth,cy=(w.y-OY)*innerHeight;t.kind='rz';t.rz={d0:Math.max(Math.hypot(x-cx,y-cy),40),s0:w.s}}
+      else if(el.closest('.pill')){t.kind='drag';t.off={dx:(w.x-OX)*innerWidth-x,dy:(w.y-OY)*innerHeight-y}}
+      else if(el.closest('.rv')){t.kind='rv';t.rv=el.closest('.rv');t.btn=null}
+      else if(el.closest('.scroll')){t.kind='scroll';t.sc=el.closest('.scroll')}
+      else if(!u.btn&&el.closest('.vid')){t.kind='vid'}
+    }
+    return;
+  }
+  const t=touches[id];if(!t)return;
+  if(d.ph==='move'){
+    if(Math.hypot(x-t.x0,y-t.y0)>12)t.moved=true;
+    const w=t.win;
+    if(t.kind==='drag'&&w){w.x=(x+t.off.dx)/innerWidth+OX;w.y=(y+t.off.dy)/innerHeight+OY;layout(w)}
+    else if(t.kind==='rz'&&w){const dd=Math.hypot(x-(w.x-OX)*innerWidth,y-(w.y-OY)*innerHeight);w.s=clamp(t.rz.s0*dd/t.rz.d0,.4,2.4);layout(w)}
+    else if(t.kind==='rv'&&t.moved){const p=rmap(t.rv,x,y),q=rmap(t.rv,t.lx,t.ly),dy=(q.y-p.y)*1.2;if(Math.abs(dy)>=1)rsend({t:'wheel',dy,x:p.x,y:p.y})}
+    else if(t.kind==='scroll'&&t.moved&&t.sc)t.sc.scrollTop+=t.ly-y;
+    t.lx=x;t.ly=y;return;
+  }
+  delete touches[id];
+  if(d.ph!=='up'||t.moved)return;
+  if(t.kind==='rv'){const p=rmap(t.rv,t.x0,t.y0);rsend({t:'click',x:p.x,y:p.y});ripple(t.x0,t.y0)}
+  else if(t.kind==='vid'&&t.win){act({dataset:{act:'yt:play'}},t.win);ripple(t.x0,t.y0)}
+  else if(t.btn&&under(x,y).btn===t.btn){ripple(x,y);act(t.btn,t.win)}
+}
 
 
 /* ---------- Ebeveynden gelen el verisi ---------- */
@@ -632,6 +665,7 @@ addEventListener('message',e=>{
   const d=e.data;if(!d||typeof d!=='object')return;
   if(d.type==='mode'){MONO=!!d.mono;wins.forEach(layout);return}
   if(d.type==='bring'){wins.forEach(w=>{w.x=w.a.x+OX;w.y=w.a.y+OY;place(w)});return}
+  if(d.type==='ptr'){ptr(d);return}
   if(d.type==='frame'){rframe(d.url);return}
   if(d.type==='rmeta'){rmeta(d.m);return}
   if(d.type==='hands'){
@@ -701,6 +735,19 @@ $('bMode').onclick=()=>{stereo=!stereo;applyMode()};
 $('bDm').onclick=()=>{disp=Math.max(0,disp-2);applyMode()};
 $('bDp').onclick=()=>{disp=Math.min(40,disp+2);applyMode()};
 
+/* dokunmayı yakala -> iki gözdeki arayüze aynı anda ilet (eskiden sadece dokunulan göz tepki veriyordu) */
+const tEl=$('touch'),tp={};
+const tmap=(e,f)=>{const r=f.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}};
+tEl.addEventListener('pointerdown',e=>{
+  const f=(stereo&&e.clientX>innerWidth/2)?fR:fL;tp[e.pointerId]=f;
+  try{tEl.setPointerCapture(e.pointerId)}catch(_){}
+  send({type:'ptr',ph:'down',id:e.pointerId,...tmap(e,f)});e.preventDefault();
+});
+tEl.addEventListener('pointermove',e=>{const f=tp[e.pointerId];if(f)send({type:'ptr',ph:'move',id:e.pointerId,...tmap(e,f)})});
+const tUp=ph=>e=>{const f=tp[e.pointerId];if(!f)return;send({type:'ptr',ph,id:e.pointerId,...tmap(e,f)});delete tp[e.pointerId]};
+tEl.addEventListener('pointerup',tUp('up'));tEl.addEventListener('pointercancel',tUp('cancel'));
+tEl.addEventListener('contextmenu',e=>e.preventDefault());
+
 const HEAD={yaw:0,pitch:0};let hy0=null,hp0=0;
 function onOri(e){
   if(e.alpha==null||e.beta==null)return;
@@ -715,12 +762,19 @@ function onOri(e){
   HEAD.pitch+=(pitch-hp0-HEAD.pitch)*.35;
 }
 const hs={};
+/* One-Euro filtresi: dururken titremeyi keser, hızlı harekette gecikme yapmaz */
+class OE{constructor(){this.x=null;this.dx=0;this.t=0}
+ f(v,t,mc,b){if(this.x===null){this.x=v;this.t=t;return v}
+  const dt=Math.max(.001,(t-this.t)/1000);this.t=t;
+  const al=c=>1/(1+1/(2*Math.PI*c)/dt);
+  this.dx+=((v-this.x)/dt-this.dx)*al(1);
+  this.x+=(v-this.x)*al(mc+b*Math.abs(this.dx));return this.x}}
 async function loadHands(){
   pst.textContent='El modeli yükleniyor…';
   const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
   const {FilesetResolver,HandLandmarker}=await import(base+'/vision_bundle.mjs');
   const fs=await FilesetResolver.forVisionTasks(base+'/wasm');
-  const o=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.4,minHandPresenceConfidence:.4,minTrackingConfidence:.4});
+  const o=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.3,minHandPresenceConfidence:.3,minTrackingConfidence:.3});
   try{landmarker=await HandLandmarker.createFromOptions(fs,o('GPU'))}
   catch(_){landmarker=await HandLandmarker.createFromOptions(fs,o('CPU'))}
   pst.textContent='Hazır: elini arka kameraya göster';
@@ -734,22 +788,33 @@ function detect(){
   const rect=vL.getBoundingClientRect(),vw=rect.width,vh=rect.height;
   const vx=camL.videoWidth,vy=camL.videoHeight;
   const sc=Math.max(vw/vx,vh/vy),ox=(vw-vx*sc)/2,oy=(vh-vy*sc)/2;
-  const used=new Set(),f=(a,b)=>Math.hypot((a.x-b.x)*vx,(a.y-b.y)*vy);
-  r.landmarks.forEach(lm=>{
-    const palm=Math.max(f(lm[0],lm[9]),f(lm[5],lm[17])*1.15,1),ratio=f(lm[4],lm[8])/palm;
+  const used=new Set(),f=(a,b)=>Math.hypot((a.x-b.x)*vx,(a.y-b.y)*vy),f3=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+  const mc=3.2-2.6*SMOOTH;
+  r.landmarks.forEach((lm,i)=>{
     const pts=lm.map(p=>[(p.x*vx*sc+ox)/vw,(p.y*vy*sc+oy)/vh]);
-    const px=(pts[4][0]+pts[8][0])/2,py=(pts[4][1]+pts[8][1])/2;
-    let best=null,bd=.3;
-    for(const k in hs){if(used.has(k))continue;const d=Math.hypot(hs[k].x-px,hs[k].y-py);if(d<bd){bd=d;best=k}}
-    if(!best){best='h'+(++hid);hs[best]={x:px,y:py,pinch:false,pc:0,rc:0}}
-    used.add(best);const h=hs[best];h.miss=0;
-    const d=Math.hypot(px-h.x,py-h.y),al=Math.min(.92,.85-.7*SMOOTH+d*12);
-    h.x+=(px-h.x)*al;h.y+=(py-h.y)*al;h.pts=pts;
+    /* eşleştirme: avuç içi merkezi (pinch sırasında oynamaz) */
+    const cx=(pts[0][0]+pts[5][0]+pts[9][0]+pts[13][0]+pts[17][0])/5,cy=(pts[0][1]+pts[5][1]+pts[9][1]+pts[13][1]+pts[17][1])/5;
+    let best=null,bd=.35;
+    for(const k in hs){if(used.has(k))continue;const d=Math.hypot(hs[k].cx-cx,hs[k].cy-cy);if(d<bd){bd=d;best=k}}
+    if(!best){best='h'+(++hid);hs[best]={pinch:false,pc:0,rc:0,fx:new OE(),fy:new OE(),hist:[],off:null}}
+    used.add(best);const h=hs[best];h.miss=0;h.cx=cx;h.cy=cy;
+    /* pinch oranı: gerçek 3B (dünya) koordinatlarıyla -> el dönse de değişmez */
+    const w=r.worldLandmarks&&r.worldLandmarks[i];let ratio;
+    if(w){const palm=Math.max(f3(w[0],w[9]),f3(w[5],w[17])*1.15,.01);ratio=f3(w[4],w[8])/palm}
+    else{const palm=Math.max(f(lm[0],lm[9]),f(lm[5],lm[17])*1.15,1);ratio=f(lm[4],lm[8])/palm}
+    h.ratio=h.ratio==null?ratio:h.ratio+(ratio-h.ratio)*.7;
+    /* imleç: filtreli orta nokta */
+    const rx=h.fx.f((pts[4][0]+pts[8][0])/2*1000,t0,mc,.04)/1000,ry=h.fy.f((pts[4][1]+pts[8][1])/2*1000,t0,mc,.04)/1000;
+    h.hist.push({t:t0,x:rx,y:ry});while(h.hist.length&&t0-h.hist[0].t>400)h.hist.shift();
+    if(!h.pinch){if(h.ratio<PINCH){if(++h.pc>=2){h.pinch=true;h.pc=0;
+      /* parmaklar kapanırken orta nokta kayar: tıklama noktasını kapanmadan ÖNCEki konuma kilitle */
+      const o=h.hist.find(e=>t0-e.t<=180);if(o)h.off={x:o.x-rx,y:o.y-ry}}}else h.pc=0;h.rc=0}
+    else{if(h.ratio>PINCH+.14){if(++h.rc>=3){h.pinch=false;h.rc=0;h.off=null}}else h.rc=0;h.pc=0}
+    h.x=rx+(h.off?h.off.x:0);h.y=ry+(h.off?h.off.y:0);
+    h.pts=h.pts?pts.map((p,j)=>[h.pts[j][0]+(p[0]-h.pts[j][0])*.65,h.pts[j][1]+(p[1]-h.pts[j][1])*.65]):pts;
     {const sz=(f(lm[0],lm[9])+f(lm[5],lm[17]))/vx;h.sz=h.sz?h.sz+(sz-h.sz)*.4:sz}
-    if(!h.pinch){if(ratio<PINCH){if(++h.pc>=2){h.pinch=true;h.pc=0}}else h.pc=0;h.rc=0}
-    else{if(ratio>PINCH+.14){if(++h.rc>=3){h.pinch=false;h.rc=0}}else h.rc=0;h.pc=0}
   });
-  for(const k in hs)if(!used.has(k)){const h=hs[k];h.miss=(h.miss||0)+1;if(h.miss>6)delete hs[k]}
+  for(const k in hs)if(!used.has(k)){const h=hs[k];h.miss=(h.miss||0)+1;if(h.miss>8)delete hs[k]}
   const n=r.landmarks.length;noHand=n?0:noHand+1;
   pst.textContent=(n?n+' el algılandı':noHand>150?'El görünmüyor — ışığı artır, elini kameraya aç':'El görünmüyor')+' · '+Math.round(fpsEMA)+' fps';
 }
@@ -771,7 +836,7 @@ $('go').onclick=async()=>{
   addEventListener('deviceorientation',onOri);
   try{
     const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});
-    try{await s.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(_){}
+    try{await s.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:'continuous'},{exposureMode:'continuous'},{whiteBalanceMode:'continuous'}]})}catch(_){}
     camL.srcObject=s;camR.srcObject=s;await camL.play();camR.play().catch(()=>{});camOn=true;
   }catch(e){
     $('warn').style.display='block';$('warn').textContent='Kamera açılamadı: '+e.name+' – '+e.message;

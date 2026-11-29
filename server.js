@@ -64,8 +64,8 @@ wss.on('connection', async ws => {
     let m; try { m = JSON.parse(raw) } catch { return }
     try {
       if (m.t === 'nav') await page.goto(toUrl(String(m.q)), { waitUntil: 'domcontentloaded', timeout: 20000 });
-      else if (m.t === 'click') { mx = m.x; my = m.y; await page.mouse.click(m.x, m.y) }
-      else if (m.t === 'wheel') { await page.mouse.move(mx, my); await page.mouse.wheel(0, m.dy) }
+      else if (m.t === 'click') { const x = +m.x, y = +m.y; if (!isFinite(x) || !isFinite(y)) return; mx = x; my = y; await page.mouse.move(x, y, { steps: 3 }); await page.mouse.click(x, y, { delay: 60 }) }
+      else if (m.t === 'wheel') { if (isFinite(+m.x) && isFinite(+m.y)) { mx = +m.x; my = +m.y } if (!isFinite(+m.dy)) return; await page.mouse.move(mx, my); await page.mouse.wheel(0, +m.dy) }
       else if (m.t === 'type') { m.k.length === 1 ? await page.keyboard.insertText(m.k) : await page.keyboard.press(m.k) }
       else if (m.t === 'zoom') { zoom = Math.min(3, Math.max(.5, zoom + m.d)); await applyZoom() }
       else if (m.t === 'back') await page.goBack().catch(() => {});
