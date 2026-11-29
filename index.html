@@ -136,7 +136,7 @@ html:not(.child) #env,html:not(.child) #stage,html:not(.child) #hand,html:not(.c
 .win{transform:translate(-50%,-50%) perspective(1200px) rotateY(var(--ry,0deg))}
 .rz{position:absolute;right:5px;bottom:5px;width:30px;height:30px;border-right:5px solid #ffffffb0;border-bottom:5px solid #ffffffb0;border-radius:0 0 16px 0;z-index:6;touch-action:none;filter:drop-shadow(0 2px 6px #000a)}
 .rz.hover{border-color:#6fe0ff;width:38px;height:38px}
-.rip{position:fixed;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid #6fe0ff;pointer-events:none;z-index:9999;animation:rip .45s ease-out forwards}
+.rip{position:fixed;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid #fff;pointer-events:none;z-index:9999;animation:rip .45s ease-out forwards}
 @keyframes rip{to{transform:scale(3.4);opacity:0}}
 .win.isdock{background:#14161ecc;backdrop-filter:blur(18px);border:1px solid #ffffff26;box-shadow:0 12px 34px #000b}
 .dock{gap:8px;padding:6px 12px;background:none}
@@ -218,7 +218,7 @@ button{touch-action:manipulation}
 #tools{top:max(6px,env(safe-area-inset-top));max-width:96vw;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 #tools::-webkit-scrollbar{display:none}#tools button{flex:none}
 #pst{bottom:max(6px,env(safe-area-inset-bottom))}
-#pst::before{content:'';display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#4dffa6;box-shadow:0 0 8px #4dffa6}
+#pst::before{content:'';display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff}
 #set input{accent-color:#7c5cff}#set b{font-size:15px}
 .win:not(.br):not(.isdock)::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,#ffffff10,transparent 38%)}
 .win.isdock{overflow:visible}
@@ -248,9 +248,9 @@ button{touch-action:manipulation}
 
 /* ===== Teknolojik görünüm v3 ===== */
 #env.photo{display:block;background-color:#000;background-repeat:repeat-x}
-.c.p{background:#ff3b4acc;border-color:#fff;box-shadow:0 0 24px #ff3b4a}
+.c.p{background:#fff;border-color:#fff;box-shadow:0 0 26px #fff,0 0 60px #fff9}
 .ok{animation:okf .32s ease-out}
-@keyframes okf{0%{box-shadow:0 0 0 0 #4dffa6cc;transform:scale(1.08)}100%{box-shadow:0 0 0 16px #4dffa600;transform:scale(1)}}
+@keyframes okf{0%{box-shadow:0 0 0 0 #ffffffdd;transform:scale(1.08)}100%{box-shadow:0 0 0 16px #fff0;transform:scale(1)}}
 #stage::before{content:'';position:absolute;inset:8px;pointer-events:none;z-index:0;
  background:linear-gradient(#7de3ff,#7de3ff) 0 0/28px 2px no-repeat,linear-gradient(#7de3ff,#7de3ff) 0 0/2px 28px no-repeat,
  linear-gradient(#7de3ff,#7de3ff) 100% 0/28px 2px no-repeat,linear-gradient(#7de3ff,#7de3ff) 100% 0/2px 28px no-repeat,
@@ -309,14 +309,12 @@ button{touch-action:manipulation}
 .em{font-size:30px;line-height:1;padding:6px}
 /* ===== v5: hava ekranı + yeni uygulamalar ===== */
 .win{opacity:var(--wo,1)}
-#air{position:fixed;inset:2.5%;border-radius:24px;pointer-events:none;z-index:1;opacity:0;transition:opacity .25s,border-color .12s,box-shadow .12s;border:1.5px solid #7de3ff55;background:radial-gradient(circle 160px at var(--ax,50%) var(--ay,50%),#7de3ff4d,transparent 70%),linear-gradient(#7de3ff10,#7de3ff04);box-shadow:inset 0 0 44px #7de3ff22}
-#air.on{opacity:1}#air.t{border-color:#ff6b7ccc;box-shadow:inset 0 0 70px #ff6b7c55,0 0 26px #ff6b7c66}
-#gz{position:fixed;left:50%;top:50%;width:24px;height:24px;margin:-12px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 10px #000a;pointer-events:none;z-index:9997}
-#gz i{position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#4dffa6 calc(var(--g,0)*1turn),#ffffff22 0);-webkit-mask:radial-gradient(circle,transparent 17px,#000 18px);mask:radial-gradient(circle,transparent 17px,#000 18px)}
+#air{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .3s;background:radial-gradient(circle var(--pr,190px) at var(--ax,50%) var(--ay,50%),#fff9e8d9 0%,#fff9e872 22%,#fff9e82e 55%,#fff9e800 100%),radial-gradient(circle calc(var(--pr,190px)*2.4) at var(--ax,50%) var(--ay,50%),#0000 30%,#0003 100%)}
+#air.on{opacity:1}#air.t{--pr:110px}
 #pst{max-width:290px}
 .ttt.mem{grid-template-columns:repeat(4,1fr)}.ttt.mem button{font-size:28px}
-.pt{position:relative;flex:1;min-height:150px}.pt button{position:absolute;width:78px;height:78px;border-radius:50%;font-size:34px;transform:translate(-50%,-50%);padding:0;background:linear-gradient(160deg,#ff6b7c,#c2385a)}
-.pb{margin:8px 14px 0;height:16px;border-radius:9px;background:#ffffff1c;overflow:hidden}.pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4dffa6,#ffd45e,#ff3b4a)}
+.pt{position:relative;flex:1;min-height:150px}.pt button{position:absolute;width:78px;height:78px;border-radius:50%;font-size:34px;transform:translate(-50%,-50%);padding:0;background:linear-gradient(160deg,#fff,#cfeeff);color:#06081a}
+.pb{margin:8px 14px 0;height:16px;border-radius:9px;background:#ffffff1c;overflow:hidden}.pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#fff,#cfeeff)}
 .dw{flex:1;min-height:0;padding:8px}.drw{width:100%;height:100%;display:block;background:#0007;border-radius:14px;border:1px solid #ffffff22}
 .br4{flex:1;display:grid;place-items:center}.br4 i{grid-area:1/1;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bdf3ff,#2f8cff 60%,#2f55c9);box-shadow:0 0 40px #4fc3ff88;animation:brt 19s ease-in-out infinite}.br4 b{grid-area:1/1;z-index:1;text-shadow:0 1px 6px #000}
 @keyframes brt{0%,100%{transform:scale(.55)}21%,58%{transform:scale(1.5)}}
@@ -339,7 +337,7 @@ button{touch-action:manipulation}
     <div><i>👐</i><b>İki el</b><span>İki elle tutup aç / kapat = boyut</span></div>
     <div><i>⌟</i><b>Köşe</b><span>Sağ alt köşeyi tutup sürükle = boyut</span></div>
   </div>
-  <div class="tips"><span>📱 Yatay tut</span><span>💡 İyi ışık</span><span>🖐 Elini kameraya aç</span><span>👀 Elin yoksa: bakarak tıkla</span></div>
+  <div class="tips"><span>📱 Yatay tut</span><span>💡 İyi ışık</span><span>🖐 Elini kameraya aç</span><span>🔦 Parmağınla ekrana ışık tut</span></div>
   <button id="go">Kameraya izin ver ve başla</button>
   <div id="warn"></div>
 </div>
@@ -363,13 +361,12 @@ const $=id=>document.getElementById(id);
 const stage=$('stage'),cur=$('cur'),hc=$('hand'),hx=hc.getContext('2d'),envEl=$('env');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* ---------- v5: hava ekranı · bakarak tıkla · yeni uygulamalar ---------- */
-const FX={gaze:true,tap:true,dw:1400,wo:0},gt={k:null,t:0,d:null};
-let RS=20260101,HID=false,BAT='';
+const FX={tap:true,wo:0};
+let RS=20260101,HID=false,BAT='';const CAMV={},CORI={};
 const rnd=()=>(RS=(RS*1664525+1013904223)>>>0)/4294967296;
 const air=document.createElement('div');air.id='air';document.body.append(air);
-const gz=document.createElement('div');gz.id='gz';gz.innerHTML='<i></i>';document.body.append(gz);
 const fxb=(t,k,v)=>`<button class="${v===true?'on':''}" data-act="fx:${k}">${t}: ${v===true?'Açık':v===false?'Kapalı':v}</button>`;
-function fx(k){if(k==='gaze')FX.gaze=!FX.gaze;else if(k==='tap')FX.tap=!FX.tap;else if(k==='dw')FX.dw=FX.dw>=2000?800:FX.dw+600;else if(k==='wo'){FX.wo=(FX.wo+1)%4;document.documentElement.style.setProperty('--wo',[1,.85,.7,.55][FX.wo])}cfgRender()}
+function fx(k){if(k==='tap')FX.tap=!FX.tap;else if(k==='wo'){FX.wo=(FX.wo+1)%4;document.documentElement.style.setProperty('--wo',[1,.85,.7,.55][FX.wo])}cfgRender()}
 function hideAll(f){HID=f===undefined?!HID:f;wins.forEach(w=>{if(w.key!=='dock')w.el.style.display=HID?'none':''})}
 /* mıknatıs: imleç düğmenin tam üstünde olmasa bile 34px içindeki en yakın düğmeyi seçer */
 function magnet(x,y){let u=under(x,y);if(u.btn)return u;let best=null,bd=34;
@@ -381,22 +378,11 @@ function clickAt(x,y){const u=magnet(x,y);
   if(u.btn){u.btn.classList.add('ok');setTimeout(()=>u.btn.classList.remove('ok'),320);sfx('ok');ripple(x,y);act(u.btn,u.win);return}
   const rv=u.el&&u.el.closest('.rv');
   if(rv){const p=rmap(rv,x,y);rsend({t:'click',x:p.x,y:p.y});sfx('ok');ripple(x,y)}else if(u.win)u.win.el.style.zIndex=++z}
-const gclick=()=>clickAt(innerWidth/2,innerHeight/2);
-function gazeTick(hv){
-  const on=FX.gaze&&!hv,x=innerWidth/2,y=innerHeight/2;gz.style.display=FX.gaze?'block':'none';
-  let k=null,e=null;
-  if(on){const u=under(x,y);if(u.btn){k=e=u.btn}else{const rv=u.el&&u.el.closest('.rv');if(rv){const p=rmap(rv,x,y);k='rv'+(p.x/70|0)+'_'+(p.y/70|0)}}}
-  const n=performance.now();
-  if(k!==gt.k){gt.k=k;gt.t=n;if(k!==gt.d)gt.d=null}
-  const p=k&&k!==gt.d?Math.min(1,(n-gt.t)/FX.dw):0;
-  gz.style.setProperty('--g',p);if(e)e.classList.add('hover');
-  if(p>=1){gt.d=k;gclick()}}
 function airTick(hs){
   const a=hs.find(h=>h.pts)||hs[0];air.classList.toggle('on',!!a);air.classList.toggle('t',hs.some(h=>h.pinch));
   if(a){air.style.setProperty('--ax',a.x+'px');air.style.setProperty('--ay',a.y+'px')}
   const pg=hs.reduce((m,h)=>Math.max(m,h.pinch?1:h.pg||0),0);
-  for(const w of wins)if(w.key==='ptest'){const i=w.el.querySelector('.pb i');if(i)i.style.width=Math.round(pg*100)+'%'}
-  gazeTick(hs.length>0)}
+  for(const w of wins)if(w.key==='ptest'){const i=w.el.querySelector('.pb i');if(i)i.style.width=Math.round(pg*100)+'%'}}
 function drawStroke(h){const d=h.dr,c=d.el,r=c.getBoundingClientRect(),g=c.getContext('2d'),x=(h.x-r.left)*c.width/r.width,y=(h.y-r.top)*c.height/r.height;
   g.lineCap='round';g.lineWidth=5;g.strokeStyle=d.win.pc||'#6fe0ff';g.beginPath();g.moveTo(d.x??x,d.y??y);g.lineTo(x,y);g.stroke();d.x=x;d.y=y}
 function vcmd(c){const x=innerWidth/2,y=innerHeight/2,u=under(x,y),fk=a=>({dataset:{act:a},classList:{toggle(){}}});
@@ -469,7 +455,7 @@ const APPS={
    <div class="q empty" data-act="focus" style="margin-top:0">YouTube linki yapıştır / yaz…</div>`},
  kb:{title:'Klavye',wm:1.45,ar:.5,x:.5,y:.68,s:1,html:kbHtml},
  env:{title:'Ortamlar (360°)',wm:1.1,ar:.85,x:.5,y:.45,s:1,html:()=>`<div class="list scroll"><button data-act="env:real" class="on">📷 Gerçek ortam (kamera)</button>${Object.entries(PHOTOS).map(([k,v])=>`<button data-act="env:${k}">${v[0]}</button>`).join('')}<button data-act="env:night">🌌 Gece gökyüzü (çizim)</button></div>`},
- apps:{title:'Uygulamalar',wm:1.15,ar:.7,x:.5,y:.42,s:1,html:()=>`<div class="scroll"><div class="home" style="padding:8px"><div class="sc">${[['chrome','🌐','Chrome'],['yt','▶️','YouTube'],['play','🛍','Play Store'],['clock','⏱','Saat'],['calc','🧮','Hesap'],['note','📝','Notlar'],['wx','⛅','Hava'],['ttt','⭕','XOX'],['amb','🎧','Odak sesleri'],['env','🌍','Ortam'],['cfg','⚙️','Ayarlar'],['help','❓','Yardım'],['ptest','🎯','Pinch testi'],['draw','✏️','Çizim'],['mem','🧠','Hafıza'],['breath','🫁','Nefes'],['dice','🎲','Şans']].map(([k,e,t])=>`<button data-act="open:${k}" style="min-width:76px;padding:8px 10px"><span class="em">${e}</span><span>${t}</span></button>`).join('')}<button data-act="arrange" style="min-width:76px;padding:8px 10px"><span class="em">▤</span><span>Pencereleri diz</span></button><button data-act="hide" style="min-width:76px;padding:8px 10px"><span class="em">👁</span><span>Gizle / Göster</span></button></div></div></div>`},
+ apps:{title:'Uygulamalar',wm:1.15,ar:.7,x:.5,y:.42,s:1,html:()=>`<div class="scroll"><div class="home" style="padding:8px"><div class="sc">${[['chrome','🌐','Chrome'],['yt','▶️','YouTube'],['play','🛍','Play Store'],['clock','⏱','Saat'],['calc','🧮','Hesap'],['note','📝','Notlar'],['wx','⛅','Hava'],['ttt','⭕','XOX'],['amb','🎧','Odak sesleri'],['env','🌍','Ortam'],['cfg','⚙️','Ayarlar'],['help','❓','Yardım'],['ptest','🎯','Pinch testi'],['draw','✏️','Çizim'],['mem','🧠','Hafıza'],['breath','🫁','Nefes'],['dice','🎲','Şans'],['fener','🔦','Fener'],['buyut','🔍','Büyüteç'],['renk','🎨','Renk pipeti'],['isik','💡','Işık ölçer'],['qr','▦','QR okuyucu'],['gurultu','🔊','Gürültü'],['pusula','🧭','Pusula'],['seviye','📐','Seviye'],['pomo','🍅','Pomodoro'],['goz','👁','Göz molası'],['todo','✅','Yapılacaklar'],['birim','📏','Birim'],['takvim','📅','Takvim'],['metro','🥁','Metronom'],['sifre','🔐','Şifre']].map(([k,e,t])=>`<button data-act="open:${k}" style="min-width:76px;padding:8px 10px"><span class="em">${e}</span><span>${t}</span></button>`).join('')}<button data-act="arrange" style="min-width:76px;padding:8px 10px"><span class="em">▤</span><span>Pencereleri diz</span></button><button data-act="hide" style="min-width:76px;padding:8px 10px"><span class="em">👁</span><span>Gizle / Göster</span></button></div></div></div>`},
  cfg:{title:'Ayarlar',wm:1.05,ar:1.2,x:.5,y:.45,s:1,html:()=>`<div class="list scroll">${cfgHtml()}</div>`},
  clock:{title:'Saat',wm:.95,ar:.9,x:.4,y:.45,s:1,html:()=>`<div class="list scroll"><div class="ct">--:--:--</div><div class="dt txt" style="text-align:center;padding:0"></div><div class="wc txt" style="text-align:center;padding:0;font-size:13px"></div><div class="sw">⏱ 00:00</div><div class="row" style="padding:0"><button data-act="clk:sw">▶ / ⏸ Kronometre</button><button data-act="clk:rs">↺</button></div><div class="tmv txt" style="text-align:center;padding:0"></div><div class="row" style="padding:0"><button data-act="clk:t1">1 dk</button><button data-act="clk:t5">5 dk</button><button data-act="clk:t10">10 dk</button></div></div>`},
  calc:{title:'Hesap makinesi',wm:.72,ar:1.25,x:.3,y:.45,s:1,html:()=>`<div class="cd">0</div><div class="calc">${['C','÷','×','<','7','8','9','-','4','5','6','+','1','2','3','=','0','.','(',')'].map(k=>`<button data-act="calc:${k}">${k==='<'?'⌫':k}</button>`).join('')}</div>`},
@@ -479,7 +465,7 @@ const APPS={
  amb:{title:'Odak sesleri',wm:.9,ar:.95,x:.5,y:.45,s:1,html:()=>`<div class="list scroll">${ambHtml()}</div>`}
 };
 Object.assign(APPS,{
- help:{title:'Nasıl kullanılır',wm:1.2,ar:.95,x:.5,y:.45,s:1,html:()=>`<div class="txt scroll">🤏 <b>Hava ekranı:</b> elini kameraya aç; parmağının ucu havadaki cam ekranda ışık olarak görünür. Baş + işaret parmağını birleştirmek = ekrana dokunmak.<br><br>✊ Birleştirip tut = sürükle / kaydır. Alttaki beyaz çubukla pencereyi taşı, köşeden boyutlandır.<br><br>👀 <b>Bakarak tıkla:</b> ortadaki noktayı bir düğmenin üstünde bekletirsen tıklar (elin görünmüyorsa).<br><br>📱 Telefon ekranına nereye dokunursan dokun, Enter ya da gamepad tuşu bakılan yeri tıklar.<br><br>🎙 Ayarlar → Sesli komut: “tıkla, geri, kapat, aşağı, yukarı, klavye, gizle, getir”.<br><br>🎯 Pinch olmuyorsa: Uygulamalar → Pinch testi. Çubuk dolmuyorsa Ayarlar’dan Pinch kolaylığını artır.</div>`},
+ help:{title:'Nasıl kullanılır',wm:1.2,ar:.95,x:.5,y:.45,s:1,html:()=>`<div class="txt scroll">🤏 <b>Hava ekranı:</b> elini kameraya aç; parmağının ucu havadaki cam ekranda ışık olarak görünür. Baş + işaret parmağını birleştirmek = ekrana dokunmak.<br><br>✊ Birleştirip tut = sürükle / kaydır. Alttaki beyaz çubukla pencereyi taşı, köşeden boyutlandır.<br><br>🔦 <b>Işık:</b> parmağının ucu ekrana ışık tutar. Işık bir düğmenin üstündeyken pinch yaparsan tıklarsın.<br><br>📱 Telefon ekranına nereye dokunursan dokun, Enter ya da gamepad tuşu bakılan yeri tıklar.<br><br>🎙 Ayarlar → Sesli komut: “tıkla, geri, kapat, aşağı, yukarı, klavye, gizle, getir”.<br><br>🎯 Pinch olmuyorsa: Uygulamalar → Pinch testi. Çubuk dolmuyorsa Ayarlar’dan Pinch kolaylığını artır.</div>`},
  ptest:{title:'Pinch testi',wm:1,ar:.85,x:.5,y:.45,s:1,html:()=>`<div class="txt" style="padding:10px 14px 0;text-align:center">Parmakların birleşince çubuk dolar. Hedefe dokun!</div><div class="pb"><i></i></div><div class="pt"><button data-act="ptest:hit" style="left:50%;top:50%">🎯</button></div><div class="tm" style="padding:8px">Vuruş: <b class="pn">0</b></div>`},
  draw:{title:'Çizim tahtası',wm:1.2,ar:.85,x:.5,y:.45,s:1,html:()=>`<div class="row" style="padding:8px 10px 0">${['#6fe0ff','#ff6b7c','#ffd45e','#7dff9a','#ffffff'].map(c=>`<button data-act="draw:${c}" style="background:${c}"></button>`).join('')}<button data-act="draw:x">🗑</button></div><div class="dw"><canvas class="drw" width="640" height="420"></canvas></div>`},
  mem:{title:'Hafıza oyunu',wm:.9,ar:1.15,x:.45,y:.45,s:1,init:w=>mem(w,'r'),html:()=>`<div class="ttt mem"></div>`},
@@ -490,7 +476,7 @@ const psend=k=>{if(EYE==='L')try{parent.postMessage({type:'cfg',k},'*')}catch(_)
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const stepRow=(t,k,v)=>`<div class="srow"><span>${t}</span><button data-act="cfg:${k}-">−</button><b>${v}</b><button data-act="cfg:${k}+">+</button></div>`;
 const tgl=(t,k,on)=>`<button class="${on?'on':''}" data-act="cfg:${k}">${t}: ${on?'Açık':'Kapalı'}</button>`;
-const cfgHtml=()=>stepRow('Pinch kolaylığı','pinch',CV.pinch)+stepRow('El yumuşatma','smooth',CV.smooth)+stepRow('Göz mesafesi','disp',CV.disp)+stepRow('Baş hızı','fov',CV.fov)+tgl('Çift ekran','stereo',CV.stereo)+tgl('Ses','snd',CV.snd)+tgl('El iskeleti','hand',showHand)+tgl('Titreşim','hap',HAP)+tgl('Avuçla getir','palm',CV.palm)+tgl('Sesli komut','voice',CV.voice)+fxb('Bakarak tıkla','gaze',FX.gaze)+fxb('Bakış süresi','dw',(FX.dw/1000).toFixed(1)+' sn')+fxb('Dokun = tıkla','tap',FX.tap)+fxb('Pencere saydamlığı','wo',[100,85,70,55][FX.wo]+'%')+`<button data-act="cfg:cal">🎯 Pinch kalibrasyonu</button><button data-act="cfg:photo">📸 Fotoğraf çek</button><button data-act="cfg:ql">Tarayıcı kalitesi: ${QN[QL]}</button><button data-act="arrange">▤ Pencereleri diz</button><button data-act="reset">↺ Her şeyi sıfırla</button>`;
+const cfgHtml=()=>stepRow('Pinch kolaylığı','pinch',CV.pinch)+stepRow('El yumuşatma','smooth',CV.smooth)+stepRow('Göz mesafesi','disp',CV.disp)+stepRow('Baş hızı','fov',CV.fov)+tgl('Çift ekran','stereo',CV.stereo)+tgl('Ses','snd',CV.snd)+tgl('El iskeleti','hand',showHand)+tgl('Titreşim','hap',HAP)+tgl('Avuçla getir','palm',CV.palm)+tgl('Sesli komut','voice',CV.voice)+fxb('Dokun = tıkla','tap',FX.tap)+fxb('Pencere saydamlığı','wo',[100,85,70,55][FX.wo]+'%')+`<button data-act="cfg:cal">🎯 Pinch kalibrasyonu</button><button data-act="cfg:photo">📸 Fotoğraf çek</button><button data-act="cfg:ql">Tarayıcı kalitesi: ${QN[QL]}</button><button data-act="arrange">▤ Pencereleri diz</button><button data-act="reset">↺ Her şeyi sıfırla</button>`;
 const ambHtml=()=>[['rain','🌧 Yağmur'],['sea','🌊 Okyanus'],['wind','💨 Rüzgâr'],['white','⚪ Beyaz gürültü'],['brown','🟤 Kahverengi gürültü'],['off','⏹ Kapat']].map(([k,t])=>`<button data-act="amb:${k}" class="${CV.amb===k?'on':''}">${t}</button>`).join('');
 function cfgRender(){for(const w of wins){const l=w.el.querySelector('.list');if(!l)continue;if(w.key==='cfg')l.innerHTML=cfgHtml();else if(w.key==='amb')l.innerHTML=ambHtml()}}
 function arrange(){const o=wins.filter(w=>w.key!=='dock'&&w.key!=='kb'),n=o.length;o.forEach((w,i)=>{w.pin=false;w.x=OX+.5+(i-(n-1)/2)*.92/n;w.y=OY+.42;w.s=clamp(.92/n/(baseW()*w.a.wm/innerWidth),.4,1.2);layout(w)})}
@@ -509,7 +495,8 @@ setInterval(()=>{const n=Date.now();for(const w of wins)if(w.key==='clock'){cons
 const NK='vrnotes',nl=()=>{try{return JSON.parse(localStorage.getItem(NK)||'[]')}catch(_){return[]}};
 function note(w,v){let l=nl();if(v==='add'&&w.q.trim()){l.unshift(w.q.trim());w.q='';renderQ(w)}else if(v==='clr')l=[];else if(v==='say'){if(EYE==='L'&&window.speechSynthesis){const s=new SpeechSynthesisUtterance(l.join('. ')||'Henüz not yok');s.lang='tr-TR';speechSynthesis.cancel();speechSynthesis.speak(s)}return}else if(v.startsWith('d'))l.splice(+v.slice(1),1);try{localStorage.setItem(NK,JSON.stringify(l.slice(0,50)))}catch(_){}
  w.el.querySelector('.scroll').innerHTML=l.map((t,i)=>`<div class="res">${esc(t)}<button data-act="note:d${i}" style="float:right;padding:2px 10px">✕</button></div>`).join('')||'<div class="txt">Henüz not yok.</div>'}
-function mini(a,w){const i=a.indexOf(':');({calc,ttt,clk,wx,note,mem,dice,ptest,draw})[a.slice(0,i)](w,a.slice(i+1))}
+const MINI={calc,ttt,clk,wx,note,mem,dice,ptest,draw};
+function mini(a,w){const i=a.indexOf(':');MINI[a.slice(0,i)](w,a.slice(i+1))}
 let MONO=false;
 const baseW=()=>MONO?Math.min(innerWidth*.34,innerHeight*.95):Math.min(innerWidth*.62,innerHeight*.95);
 let OX=0,OY=0,DEPTH=true,HFOV=62;
@@ -541,7 +528,7 @@ function openWin(key,custom,keep){
   if(w.type==='wiki'){w.last=el.querySelector('.scroll').innerHTML}
   return w;
 }
-function closeWin(w){if(focused===w)focused=null;w.el.remove();wins=wins.filter(x=>x!==w)}
+function closeWin(w){if(focused===w)focused=null;if(w.key==='qr')psend('qr:off');if(w.key==='gurultu')psend('mic:off');clearInterval(w.mt);w.el.remove();wins=wins.filter(x=>x!==w)}
 function reset(){wins.forEach(w=>w.el.remove());wins=[];focused=null;openWin('chrome');openWin('dock')}
 addEventListener('resize',()=>{wins.forEach(layout);hc.width=innerWidth;hc.height=innerHeight});
 hc.width=innerWidth;hc.height=innerHeight;
@@ -549,7 +536,7 @@ hc.width=innerWidth;hc.height=innerHeight;
 /* ---------- Metin girişi ---------- */
 function renderQ(w){
   const q=w.el.querySelector('.q');if(!q)return;
-  const ph=w.type==='yt'?'YouTube linki yapıştır / yaz…':w.type==='note'?'Not yaz…':w.type==='play'?'Oyun veya uygulama ara…':w.type==='rb'?(w.kbPage?'Sayfaya yazılıyor…':'Adres / ara…'):'Aramak için dokun ve yaz…';
+  const ph=w.type==='yt'?'YouTube linki yapıştır / yaz…':w.type==='note'?'Not yaz…':w.type==='todo'?'Yeni görev yaz…':w.type==='birim'?'Sayı yaz…':w.type==='play'?'Oyun veya uygulama ara…':w.type==='rb'?(w.kbPage?'Sayfaya yazılıyor…':'Adres / ara…'):'Aramak için dokun ve yaz…';
   q.textContent=w.q?w.q+(focused===w?' |':''):ph;
   q.classList.toggle('empty',!w.q);q.classList.toggle('act',focused===w);
 }
@@ -666,7 +653,7 @@ function act(btn,win){
   if(a.startsWith('cfg:'))return psend(a.slice(4));
   if(a.startsWith('amb:'))return psend(a);
   if(a==='arrange')return arrange();
-  if(/^(calc|ttt|clk|wx|note|mem|dice|ptest|draw):/.test(a))return mini(a,win);
+  if(a.indexOf(':')>0&&MINI[a.slice(0,a.indexOf(':'))])return mini(a,win);
   if(a==='closeall'){wins.filter(w=>w.key!=='menu').forEach(closeWin);return}
   if(a==='hand'){showHand=!showHand;btn.classList.toggle('on',showHand);return}
   if(a.startsWith('key:'))return typeKey(a.slice(4));
@@ -678,6 +665,7 @@ function act(btn,win){
     else if(focused.type==='play')askGo(focused,'Play Store’da aranacak. Bu ekrandan çıkılsın mı?','https://play.google.com/store/search?c=apps&q='+encodeURIComponent(focused.q));
     else if(focused.type==='yt'){const id=parseYt(focused.q);if(id){ytLoad(focused,id,true);focused.q='';renderQ(focused)}else if(focused.q.trim()){openWin('chrome');rsend({t:'nav',q:'https://www.youtube.com/results?search_query='+encodeURIComponent(focused.q)});focused.q='';renderQ(focused)}}
     else if(focused.type==='note')mini('note:add',focused);
+    else if(focused.type==='todo')mini('todo:add',focused);
     return;
   }
   if(!win)return;
@@ -763,13 +751,13 @@ function drawHands(hs){
     hx.strokeStyle=g;hx.lineWidth=4;hx.shadowColor='#fff';hx.shadowBlur=14;
     hx.beginPath();hx.moveTo(P[0][0],P[0][1]);hx.lineTo(mx,my);hx.stroke();
     // iskelet
-    hx.strokeStyle=h.pinch?'#ffb0b8':'#6dffb0';hx.lineWidth=2.6;hx.shadowColor=h.pinch?'#ff3b4a':'#2dff9a';hx.shadowBlur=10;
+    hx.strokeStyle=h.pinch?'#ffffff':'#ffffffa6';hx.lineWidth=2.2;hx.shadowColor='#ffffff';hx.shadowBlur=8;
     hx.beginPath();for(const [a,b] of CONN){hx.moveTo(P[a][0],P[a][1]);hx.lineTo(P[b][0],P[b][1])}hx.stroke();
     // eklem noktaları
     hx.shadowBlur=0;hx.fillStyle='#fff';
     P.forEach((p,i)=>{hx.beginPath();hx.arc(p[0],p[1],(i===4||i===8||i===12||i===16||i===20)?5:3.2,0,7);hx.fill()});
     // pinch: kırmızı onay noktası
-    if(h.pinch){hx.shadowColor='#ff3b4a';hx.shadowBlur=18;hx.fillStyle='#ff3b4a';hx.beginPath();hx.arc(mx,my,9,0,7);hx.fill();hx.shadowBlur=0;hx.strokeStyle='#fff';hx.lineWidth=2.5;hx.stroke()}
+    if(h.pinch){hx.shadowColor='#fff';hx.shadowBlur=26;hx.fillStyle='#fffbe6';hx.beginPath();hx.arc(mx,my,11,0,7);hx.fill();hx.shadowBlur=0}
   }
   hx.shadowBlur=0;
 }
@@ -835,7 +823,7 @@ stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up
 /* ---------- Ebeveynden gelen el verisi ---------- */
 addEventListener('message',e=>{
   const d=e.data;if(!d||typeof d!=='object')return;
-  if(d.type==='mode'){MONO=!!d.mono;wins.forEach(layout);return}
+  if(d.type==='cam'){Object.assign(CAMV,d.m);return}if(d.ori)Object.assign(CORI,d.ori);if(d.type==='mode'){MONO=!!d.mono;wins.forEach(layout);return}
   if(d.type==='cfgvals'){CV=d.v;cfgRender();return}
   if(d.type==='tapat'){clickAt(d.x*innerWidth,d.y*innerHeight);return}
   if(d.type==='vcmd'){vcmd(d.c);return}
@@ -858,6 +846,52 @@ addEventListener('message',e=>{
 setInterval(()=>{document.querySelectorAll('.clk').forEach(e=>e.textContent=clock())},20000);
 function loop(){updateHands();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+/* ---------- v6: ışık arayüzü · yeni uygulamalar ---------- */
+const DIRS=['K','KD','D','GD','G','GB','B','KB'];
+const TK='vrtodo',tl=()=>{try{return JSON.parse(localStorage.getItem(TK)||'[]')}catch(_){return[]}};
+const BU={len:[['m',1],['cm',100],['mm',1000],['km',.001],['inç',39.3701],['fit',3.28084]],kg:[['kg',1],['g',1000],['lb',2.20462],['oz',35.274]]};
+const PM={work:25*60,brk:5*60};
+const SFC='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*-_+=';
+function pomoSet(w,m){w.pmode=m;w.pleft=PM[m];w.prun=false;w.plast=Date.now();pomoDraw(w)}
+function pomoDraw(w){const t=w.el.querySelector('.pm');if(!t)return;t.textContent=mmss(w.pleft*1000);w.el.querySelector('.pmm').textContent=w.pmode==='work'?'Odak zamanı':'Mola'}
+function pomoTick(w){if(!w.prun)return;const n=Date.now();w.pleft-=(n-w.plast)/1000;w.plast=n;if(w.pleft<=0){sfx('ok');sfx('ok');pomoSet(w,w.pmode==='work'?'brk':'work');return}pomoDraw(w)}
+function gozDraw(w){const g=w.gm;let r=Math.max(0,g.end-Date.now());if(r<=0){g.mode=g.mode==='wait'?'look':'wait';g.end=Date.now()+(g.mode==='look'?20000:1200000);sfx('ok');r=g.end-Date.now()}w.el.querySelector('.gt').textContent=mmss(r);w.el.querySelector('.gl').textContent=g.mode==='wait'?'Sonraki molaya kalan süre':'20 saniye uzağa bak (≈6 m)'}
+function todo(w,v){let l=tl();if(v==='add'&&w.q.trim()){l.unshift({t:w.q.trim(),d:false});w.q='';renderQ(w)}else if(v[0]==='x'){const i=+v.slice(1);if(l[i])l[i].d=!l[i].d}else if(v[0]==='r'){l.splice(+v.slice(1),1)}else if(v==='clr')l=l.filter(o=>!o.d);
+  try{localStorage.setItem(TK,JSON.stringify(l.slice(0,60)))}catch(_){}
+  w.el.querySelector('.scroll').innerHTML=l.map((o,i)=>`<div class="res" data-act="todo:x${i}" style="${o.d?'opacity:.55;text-decoration:line-through':''}">${o.d?'☑':'☐'} ${esc(o.t)}<button data-act="todo:r${i}" style="float:right;padding:2px 10px">✕</button></div>`).join('')||'<div class="txt">Liste boş.</div>'}
+function bcalc(w){const x=parseFloat(String(w.q||'').replace(',','.'));const o=w.el.querySelector('.bsonuc');if(!o)return;if(isNaN(x)){o.textContent='Bir sayı yaz';return}if(w.bt==='c'){o.textContent=`${x} °C = ${(x*9/5+32).toFixed(1)} °F = ${(x+273.15).toFixed(1)} K`;return}o.innerHTML=BU[w.bt||'len'].map(([n,k])=>`${+(x*k).toPrecision(5)} ${n}`).join('<br>')}
+function takvimDraw(w){const d=w.cm,y=d.getFullYear(),m=d.getMonth(),now=new Date();w.el.querySelector('.tkb').textContent=d.toLocaleDateString('tr-TR',{month:'long',year:'numeric'});const first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();let h=['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map(x=>`<b style="color:#9aa0c8">${x}</b>`).join('');for(let i=0;i<first;i++)h+='<span></span>';for(let k=1;k<=days;k++){const t=k===now.getDate()&&m===now.getMonth()&&y===now.getFullYear();h+=`<span style="padding:6px 0;border-radius:10px;${t?'background:#2f55c9;color:#fff;font-weight:700':''}">${k}</span>`}w.el.querySelector('.tkg').innerHTML=h}
+function metroRun(w){clearInterval(w.mt);if(w.mon){sfx('tick');w.mt=setInterval(()=>sfx('tick'),60000/w.bpm)}}
+function sifreGen(w){const a=new Uint32Array(w.sl);crypto.getRandomValues(a);w.el.querySelector('.sf').textContent=[...a].map(x=>SFC[x%SFC.length]).join('');w.el.querySelector('.sl').textContent=w.sl}
+Object.assign(APPS,{
+ fener:{title:'Fener',wm:.9,ar:.85,x:.5,y:.45,s:1,tick:w=>{const b=w.el.querySelector('.fb');if(b)b.textContent=CAMV.torch?'Kamera feneri: AÇIK':'Kamera feneri: KAPALI'},html:()=>`<div class="txt" style="text-align:center;padding-top:18px"><div class="fb" style="font-size:17px;font-weight:600">Kamera feneri: KAPALI</div></div><div class="list"><button data-act="cfg:torch">💡 Feneri aç / kapat</button><button data-act="fen:beyaz">⬜ Ekranı beyaza çevir</button></div><div class="fbeyaz" data-act="fen:beyaz" style="display:none;position:absolute;inset:0;background:#fff;z-index:4"></div>`},
+ buyut:{title:'Büyüteç',wm:.9,ar:.8,x:.5,y:.45,s:1,tick:w=>{const b=w.el.querySelector('.zb');if(b)b.textContent=(CAMV.zoom||1).toFixed(1)+'×'},html:()=>`<div class="big zb" style="text-align:center;padding-top:14px">1.0×</div><div class="row"><button data-act="cfg:zoom-">−</button><button data-act="cfg:zoom+">+</button></div><div class="txt" style="text-align:center;font-size:13px">Kamera görüntüsünü 4×'e kadar yakınlaştırır.</div>`},
+ renk:{title:'Renk pipeti',wm:.9,ar:.85,x:.5,y:.45,s:1,tick:w=>{const c=CAMV.rgb;if(!c)return;const h='#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');w.el.querySelector('.sw2').style.background=h;w.el.querySelector('.hx').textContent=h.toUpperCase()+'  ·  RGB '+c.join(', ')},html:()=>`<div class="sw2" style="height:46%;margin:12px 14px 0;border-radius:18px;border:2px solid #fff4;background:#222"></div><div class="sw hx" style="font-size:19px;text-align:center;margin-top:12px">—</div><div class="txt" style="text-align:center;font-size:13px">Kameranın ortasındaki renk</div>`},
+ isik:{title:'Işık ölçer',wm:.9,ar:.7,x:.5,y:.45,s:1,tick:w=>{const l=CAMV.lum;if(l==null)return;const p=Math.round(l/255*100);w.el.querySelector('.lb').style.width=p+'%';w.el.querySelector('.lt').textContent=(l<50?'Karanlık':l<120?'Loş':l<190?'Aydınlık':'Çok parlak')+' · %'+p},html:()=>`<div class="txt" style="padding-top:14px"><div class="pb" style="margin:0"><i class="lb"></i></div><div class="lt" style="text-align:center;margin-top:14px;font-size:18px">Ölçülüyor…</div><div style="font-size:12px;color:#9aa0c8;text-align:center;margin-top:8px">Kameradan tahmini parlaklık</div></div>`},
+ qr:{title:'QR okuyucu',wm:.9,ar:.8,x:.5,y:.45,s:1,init:w=>{psend('qr:on');if(!('BarcodeDetector' in window))w.el.querySelector('.qv').textContent='Bu tarayıcı QR okumayı desteklemiyor'},tick:w=>{const q=w.el.querySelector('.qv');if(q&&CAMV.qr)q.textContent=CAMV.qr},html:()=>`<div class="txt" style="text-align:center;padding-top:16px"><div class="qv" style="font-size:15px;word-break:break-all;min-height:70px;line-height:1.4">Kameraya bir QR kodu göster</div></div>`},
+ pusula:{title:'Pusula',wm:.85,ar:.95,x:.5,y:.45,s:1,tick:w=>{const h=CORI.hdg;if(h==null)return;w.el.querySelector('.nd').style.transform='rotate('+(-h)+'deg)';w.el.querySelector('.hd').textContent=Math.round(h)+'° '+DIRS[Math.round(h/45)%8]},html:()=>`<div class="txt" style="text-align:center"><div style="position:relative;width:64%;aspect-ratio:1;margin:6px auto;border-radius:50%;border:2px solid #fff4;background:radial-gradient(circle,#fff1,#0000 70%)"><div class="nd" style="position:absolute;inset:0;transition:transform .2s"><b style="position:absolute;top:4px;left:50%;transform:translateX(-50%);color:#fff">K</b><span style="position:absolute;bottom:4px;left:50%;transform:translateX(-50%)">G</span><span style="position:absolute;left:6px;top:50%;transform:translateY(-50%)">B</span><span style="position:absolute;right:6px;top:50%;transform:translateY(-50%)">D</span></div><div style="position:absolute;left:50%;top:-14px;transform:translateX(-50%)">▲</div></div><div class="hd big" style="font-size:24px">—</div><div style="font-size:12px;color:#9aa0c8">Telefonun pusula sensörüne göre, yaklaşık</div></div>`},
+ seviye:{title:'Seviye',wm:.85,ar:.85,x:.5,y:.45,s:1,tick:w=>{const g=CORI.gamma||0,b=CORI.beta||0;const bub=w.el.querySelector('.bub');if(!bub)return;const cx=Math.max(-45,Math.min(45,g)),cy=Math.max(-45,Math.min(45,b));bub.style.left=(50+cx/45*40)+'%';bub.style.top=(50+cy/45*40)+'%';w.el.querySelector('.ang').textContent='Eğim: '+Math.round(g)+'° · '+Math.round(b)+'°'},html:()=>`<div class="txt" style="text-align:center"><div style="position:relative;width:70%;aspect-ratio:1;margin:8px auto;border-radius:50%;border:2px solid #fff4;background:radial-gradient(circle,#0000,#0004)"><div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:#fff3"></div><div style="position:absolute;top:50%;left:0;right:0;height:1px;background:#fff3"></div><div class="bub" style="position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bfefff);box-shadow:0 0 18px #fff9;left:50%;top:50%;transition:left .1s,top .1s"></div></div><div class="ang"></div></div>`},
+ pomo:{title:'Pomodoro',wm:.9,ar:.8,x:.5,y:.45,s:1,init:w=>pomoSet(w,'work'),tick:pomoTick,html:()=>`<div class="ct pm">25:00</div><div class="tm pmm">Odak zamanı</div><div class="row"><button data-act="pomo:go">▶ / ⏸</button><button data-act="pomo:rs">↺</button><button data-act="pomo:sk">Atla ⏭</button></div>`},
+ goz:{title:'Göz molası',wm:.85,ar:.7,x:.5,y:.45,s:1,init:w=>{w.gm={mode:'wait',end:Date.now()+1200000};gozDraw(w)},tick:w=>{if(w.gm)gozDraw(w)},html:()=>`<div class="ct gt">20:00</div><div class="tm gl">Sonraki molaya kalan süre</div><div class="row"><button data-act="goz:rs">↺ Baştan başlat</button></div>`},
+ todo:{title:'Yapılacaklar',type:'todo',wm:1,ar:.85,x:.5,y:.45,s:1,init:w=>todo(w,''),html:()=>`<div class="q empty" data-act="focus">Yeni görev yaz…</div><div class="row"><button data-act="todo:add">＋ Ekle</button><button data-act="todo:clr">Biteni sil</button></div><div class="scroll"></div>`},
+ birim:{title:'Birim çevirici',type:'birim',wm:.9,ar:.8,x:.5,y:.45,s:1,init:w=>{w.bt='len';bcalc(w)},tick:bcalc,html:()=>`<div class="row" style="padding-top:10px"><button data-act="birim:len">Uzunluk</button><button data-act="birim:kg">Ağırlık</button><button data-act="birim:c">Sıcaklık</button></div><div class="q empty" data-act="focus">Sayı yaz…</div><div class="txt bsonuc" style="font-size:17px;text-align:center;line-height:1.7">—</div>`},
+ takvim:{title:'Takvim',wm:.95,ar:.85,x:.5,y:.45,s:1,init:w=>{const n=new Date();w.cm=new Date(n.getFullYear(),n.getMonth(),1);takvimDraw(w)},html:()=>`<div class="row" style="padding-top:10px"><button data-act="takvim:prev">‹</button><button data-act="takvim:today">Bugün</button><button data-act="takvim:next">›</button></div><div class="tkb" style="text-align:center;font-weight:700;font-size:16px;padding:8px"></div><div class="tkg" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:13px;text-align:center;padding:0 10px 10px"></div>`},
+ metro:{title:'Metronom',wm:.85,ar:.7,x:.5,y:.45,s:1,init:w=>{w.bpm=100;w.mon=false},html:()=>`<div class="ct mb">100 BPM</div><div class="row"><button data-act="metro:-">−5</button><button data-act="metro:go">▶ / ⏸</button><button data-act="metro:+">+5</button></div><div class="txt" style="text-align:center;font-size:12px;color:#9aa0c8">Her vuruşta kısa bir tık sesi</div>`},
+ sifre:{title:'Şifre üretici',wm:.9,ar:.7,x:.5,y:.45,s:1,init:w=>{w.sl=16;sifreGen(w)},html:()=>`<div class="sw sf" style="font-size:19px;word-break:break-all;padding:16px 14px;text-align:center;line-height:1.4">—</div><div class="row" style="align-items:center"><button data-act="sifre:-">−2</button><b class="sl" style="flex:none;min-width:40px;text-align:center;align-self:center">16</b><button data-act="sifre:+">+2</button></div><div class="row"><button data-act="sifre:gen">↻ Yeni şifre</button></div>`},
+ gurultu:{title:'Gürültü ölçer',wm:.9,ar:.7,x:.5,y:.45,s:1,init:()=>psend('mic:on'),tick:w=>{const o=w.el.querySelector('.gv');if(!o)return;if(CAMV.micErr){o.textContent='Mikrofon izni verilmedi';return}const db=CAMV.db;if(db==null)return;w.el.querySelector('.gb').style.width=Math.round(Math.max(0,Math.min(100,(db+70)/70*100)))+'%';o.textContent=Math.round(db)+' dBFS · '+(db<-45?'Sessiz':db<-25?'Normal':'Yüksek')},html:()=>`<div class="txt" style="padding-top:14px"><div class="pb" style="margin:0"><i class="gb"></i></div><div class="gv" style="text-align:center;margin-top:14px;font-size:18px">Mikrofon bekleniyor…</div><div style="font-size:12px;color:#9aa0c8;text-align:center;margin-top:8px">Mikrofon izni gerekir</div></div>`}
+});
+Object.assign(MINI,{
+ fen:w=>{const o=w.el.querySelector('.fbeyaz');if(o)o.style.display=o.style.display==='block'?'none':'block'},
+ pomo:(w,v)=>{if(v==='go'){w.prun=!w.prun;w.plast=Date.now()}else if(v==='rs')pomoSet(w,w.pmode||'work');else if(v==='sk')pomoSet(w,w.pmode==='work'?'brk':'work');pomoDraw(w)},
+ goz:w=>{w.gm={mode:'wait',end:Date.now()+1200000};gozDraw(w)},
+ todo:(w,v)=>todo(w,v),
+ birim:(w,v)=>{w.bt=v;bcalc(w)},
+ takvim:(w,v)=>{const n=new Date();w.cm=v==='prev'?new Date(w.cm.getFullYear(),w.cm.getMonth()-1,1):v==='next'?new Date(w.cm.getFullYear(),w.cm.getMonth()+1,1):new Date(n.getFullYear(),n.getMonth(),1);takvimDraw(w)},
+ metro:(w,v)=>{if(v==='go'){w.mon=!w.mon;metroRun(w)}else{w.bpm=Math.max(40,Math.min(200,w.bpm+(v==='+'?5:-5)));w.el.querySelector('.mb').textContent=w.bpm+' BPM';if(w.mon)metroRun(w)}},
+ sifre:(w,v)=>{if(v==='+'||v==='-')w.sl=Math.max(8,Math.min(32,w.sl+(v==='+'?2:-2)));sifreGen(w)}
+});
+/* uygulama ölçerleri (kamera, pusula, sayaçlar) */
+setInterval(()=>{for(const w of wins)if(w.a&&w.a.tick)w.a.tick(w)},300);
 reset();
 
 }else{
@@ -867,6 +901,7 @@ let AC=null;
 function beep(f,d){if(MUTE)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(_){}}
 let DEPTH=true,hid=0,lastDet=0,fpsEMA=0,noHand=0,MUTE=false,PALM=true,PO=0,CAL=null,AMB=null;
 let VOICE=false,SR=null,DIM=false,gpp=0,VT=0;
+let ZOOM=1,TORCH=false,QRON=false,QRD=null,QRV='',AN=null,MSTREAM=null,ORIV={yaw:0,beta:0,gamma:0,hdg:0};
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem('vrcfg3')||'{}')}catch(_){return {}}})();
 let PINCH=CFG.pinch??.30,SMOOTH=CFG.smooth??.5,FOV=CFG.fov??62;
 const cfgSave=()=>{try{localStorage.setItem('vrcfg3',JSON.stringify({pinch:PINCH,smooth:SMOOTH,fov:FOV}))}catch(_){}};
@@ -889,7 +924,7 @@ function ambient(k){
   g.gain.value=.22;s.connect(f);f.connect(g);g.connect(AC.destination);s.start();
   let o=null;if(k==='sea'||k==='wind'){o=AC.createOscillator();const og=AC.createGain();o.frequency.value=k==='sea'?.12:.2;og.gain.value=.12;o.connect(og);og.connect(g.gain);o.start()}
   AMB={k,s,g,o}}
-function cfgDo(k){
+function cfgDo(k){if(/^(zoom|torch|qr|mic)/.test(k)){camCmd(k);return}
   const s=k.slice(-1)==='+'?1:-1;
   if(k.startsWith('amb:'))ambient(k.slice(4));
   else if(k[0]==='p'&&k[1]==='i'){PINCH=cl(PINCH+.02*s,.14,.5);$('sPinch').value=Math.round(PINCH*100)}
@@ -921,6 +956,24 @@ addEventListener('message',e=>{
   if(d&&d.type==='cfg'&&typeof d.k==='string'&&e.source===fL.contentWindow){cfgDo(d.k);return}
   if(d&&d.type==='go'&&typeof d.url==='string'&&/^https:\/\/(play\.google\.com|www\.google\.com)\//.test(d.url))location.href=d.url;
 });
+function camCmd(k){
+  if(k==='zoom+'||k==='zoom-'){ZOOM=cl(ZOOM+(k==='zoom+'?.5:-.5),1,4);camL.style.transform=camR.style.transform=ZOOM>1?'scale('+ZOOM+')':'';send({type:'cam',m:{zoom:ZOOM}})}
+  else if(k==='torch')setTorch(!TORCH);
+  else if(k==='qr:on'||k==='qr:off'){QRON=k==='qr:on';if(!QRON)QRV=''}
+  else if(k==='mic:on'||k==='mic:off')micOn(k==='mic:on')}
+async function setTorch(on){const t=camL.srcObject&&camL.srcObject.getVideoTracks()[0];if(t){try{await t.applyConstraints({advanced:[{torch:on}]});TORCH=on}catch(_){TORCH=false}}send({type:'cam',m:{torch:TORCH}})}
+async function micOn(on){
+  if(!on){if(MSTREAM)MSTREAM.getTracks().forEach(t=>t.stop());MSTREAM=null;AN=null;return}
+  if(AN)return;
+  try{MSTREAM=await navigator.mediaDevices.getUserMedia({audio:true});AC=AC||new(window.AudioContext||window.webkitAudioContext)();AN=AC.createAnalyser();AN.fftSize=1024;AC.createMediaStreamSource(MSTREAM).connect(AN)}
+  catch(_){AN=null;send({type:'cam',m:{micErr:true}})}}
+const SCv=document.createElement('canvas');SCv.width=32;SCv.height=18;const SCx=SCv.getContext('2d',{willReadFrequently:true});
+setInterval(async()=>{
+  if(!camOn)return;const m={};
+  if(camL.readyState>=2){SCx.drawImage(camL,0,0,32,18);const d=SCx.getImageData(0,0,32,18).data;let L=0;for(let i=0;i<d.length;i+=4)L+=.299*d[i]+.587*d[i+1]+.114*d[i+2];const c=(9*32+16)*4;m.lum=L/576;m.rgb=[d[c],d[c+1],d[c+2]]}
+  if(AN){const b=new Float32Array(AN.fftSize);AN.getFloatTimeDomainData(b);let s=0;for(const v of b)s+=v*v;m.db=Math.max(-90,10*Math.log10(s/b.length+1e-12))}
+  if(QRON&&'BarcodeDetector' in window){try{QRD=QRD||new BarcodeDetector({formats:['qr_code']});const r=await QRD.detect(camL);const v=r.length?r[0].rawValue:'';if(v&&v!==QRV){QRV=v;m.qr=v}}catch(_){}}
+  if(Object.keys(m).length)send({type:'cam',m})},400);
 let ws=null,wsT=0;
 function connectRB(){
   const P=new URLSearchParams(location.search),srv=P.get('server');
@@ -974,6 +1027,7 @@ function onOri(e){
   const dy=-(Math.sin(G)*Math.sin(A)-Math.cos(G)*Math.sin(B)*Math.cos(A));
   const dz=-Math.cos(G)*Math.cos(B);
   const yaw=Math.atan2(dx,dy)/r,pitch=Math.asin(Math.max(-1,Math.min(1,dz)))/r;
+  ORIV.yaw=yaw;ORIV.beta=e.beta||0;ORIV.gamma=e.gamma||0;ORIV.hdg=e.webkitCompassHeading!=null?e.webkitCompassHeading:(360-(e.alpha||0))%360;
   if(hy0===null){hy0=yaw;hp0=pitch}
   let d=yaw-hy0-HEAD.yaw;d=((d%360)+540)%360-180;
   HEAD.yaw+=Math.abs(d)<.1?0:d*(Math.abs(d)>1.5?.6:.3);HEAD.yaw=((HEAD.yaw%360)+540)%360-180;
@@ -1006,7 +1060,7 @@ function detect(){
     let ratio=r2;
     if(W3){const pw=(d3(W3[0],W3[9])+d3(W3[5],W3[17])*1.1)/2||.09;ratio=(d3(W3[4],W3[8])/pw+r2/1.25)/2}else ratio=r2/1.25;
     if([4,8].some(k=>lm[k].x<.004||lm[k].x>.996||lm[k].y<.004||lm[k].y>.996))ratio=9;
-    const pts=lm.map(p=>[(p.x*vx*sc+ox)/vw,(p.y*vy*sc+oy)/vh]);
+    const pts=lm.map(p=>[.5+((p.x*vx*sc+ox)/vw-.5)*ZOOM,.5+((p.y*vy*sc+oy)/vh-.5)*ZOOM]);
     const px=pts[8][0]*.65+pts[4][0]*.35,py=pts[8][1]*.65+pts[4][1]*.35;
     let best=null,bd=.3;
     for(const k in hs){if(used.has(k))continue;const d=Math.hypot(hs[k].x-px,hs[k].y-py);if(d<bd){bd=d;best=k}}
@@ -1028,7 +1082,7 @@ function detect(){
 function loop(){
   detect();gpad();
   if(CAL&&performance.now()-CAL.t>3000){const a=CAL.a.filter(v=>v<2).sort((x,y)=>x-y);CAL=null;if(a.length>8){PINCH=cl(a[a.length>>1]*1.35+.03,.14,.5);cfgSave();$('sPinch').value=Math.round(PINCH*100);pst.textContent='Kalibre edildi ✓';beep(900,.1);sendVals()}else pst.textContent='El görünmedi, tekrar dene'}
-  send({type:'hands',head:HEAD,depth:DEPTH,fov:FOV,list:Object.entries(hs).map(([k,h])=>({k,x:h.x,y:h.y,pinch:h.pinch,pts:h.pts,sz:h.sz,lx:h.pinch?h.lx:null,ly:h.pinch?h.ly:null,pg:Math.max(0,Math.min(1,(PINCH*2.2-(h.r==null?9:h.r))/(PINCH*1.2)))}))});
+  send({type:'hands',ori:ORIV,head:HEAD,depth:DEPTH,fov:FOV,list:Object.entries(hs).map(([k,h])=>({k,x:h.x,y:h.y,pinch:h.pinch,pts:h.pts,sz:h.sz,lx:h.pinch?h.lx:null,ly:h.pinch?h.ly:null,pg:Math.max(0,Math.min(1,(PINCH*2.2-(h.r==null?9:h.r))/(PINCH*1.2)))}))});
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
