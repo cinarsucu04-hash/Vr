@@ -43,6 +43,8 @@ wss.on('connection', async ws => {
     window.chrome = window.chrome || { runtime: {} };
   });
   const page = await ctx.newPage();
+  page.on('dialog', d => d.dismiss().catch(() => {}));
+  await ctx.addCookies(['.youtube.com', '.google.com'].map(domain => ({ name: 'SOCS', value: 'CAI', domain, path: '/' }))).catch(() => {});
   const cdp = await ctx.newCDPSession(page);
   const meta = () => ws.readyState === 1 && ws.send(JSON.stringify({ url: page.url(), title: '' }));
   const metaFull = async () => ws.readyState === 1 && ws.send(JSON.stringify({ url: page.url(), title: await page.title().catch(() => '') }));
@@ -68,6 +70,7 @@ wss.on('connection', async ws => {
       else if (m.t === 'wheel') { await page.mouse.move(mx, my); await page.mouse.wheel(0, m.dy) }
       else if (m.t === 'type') { m.k.length === 1 ? await page.keyboard.insertText(m.k) : await page.keyboard.press(m.k) }
       else if (m.t === 'zoom') { zoom = Math.min(3, Math.max(.5, zoom + m.d)); await applyZoom() }
+      else if (m.t === 'q') { const Q = { low: [35, 4], mid: [50, 2], high: [70, 1] }[m.v] || [50, 2]; await cdp.send('Page.stopScreencast').catch(() => {}); await cdp.send('Page.startScreencast', { format: 'jpeg', quality: Q[0], maxWidth: W, maxHeight: H, everyNthFrame: Q[1] }) }
       else if (m.t === 'back') await page.goBack().catch(() => {});
       else if (m.t === 'reload') await page.reload().catch(() => {});
     } catch (_) {}
