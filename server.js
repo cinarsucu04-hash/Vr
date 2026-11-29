@@ -20,17 +20,28 @@ server.on('upgrade', (req, sock, head) => {
 });
 
 let browser;
-const getBrowser = async () => browser ||= await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const SEARCH = process.env.SEARCH || 'https://duckduckgo.com/?q=';
+const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const getBrowser = async () => browser ||= await chromium.launch({
+  args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-blink-features=AutomationControlled'],
+  ignoreDefaultArgs: ['--enable-automation'],
+  proxy: process.env.PROXY ? { server: process.env.PROXY, username: process.env.PROXY_USER, password: process.env.PROXY_PASS } : undefined,
+});
 
 const toUrl = q => {
   q = q.trim();
   if (/^https?:\/\//i.test(q)) return q;
   if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q)) return 'https://' + q;
-  return 'https://www.google.com/search?q=' + encodeURIComponent(q);
+  return SEARCH + encodeURIComponent(q);
 };
 
 wss.on('connection', async ws => {
-  const ctx = await (await getBrowser()).newContext({ viewport: { width: W, height: H }, locale: 'tr-TR' });
+  const ctx = await (await getBrowser()).newContext({ viewport: { width: W, height: H }, locale: 'tr-TR', timezoneId: 'Europe/Istanbul', userAgent: UA });
+  await ctx.addInitScript(() => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
+    Object.defineProperty(navigator, 'languages', { get: () => ['tr-TR', 'tr', 'en-US', 'en'] });
+    window.chrome = window.chrome || { runtime: {} };
+  });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
   const meta = () => ws.readyState === 1 && ws.send(JSON.stringify({ url: page.url(), title: '' }));
@@ -44,7 +55,7 @@ wss.on('connection', async ws => {
   page.on('framenavigated', f => f === page.mainFrame() && metaFull());
   const t = setInterval(metaFull, 2000);
 
-  page.goto('https://www.google.com', { waitUntil: 'domcontentloaded' }).catch(() => {});
+  page.goto('https://duckduckgo.com', { waitUntil: 'domcontentloaded' }).catch(() => {});
 
   let mx = W / 2, my = H / 2, zoom = 1;
   const applyZoom = () => page.evaluate(z => { document.documentElement.style.zoom = z }, zoom).catch(() => {});
