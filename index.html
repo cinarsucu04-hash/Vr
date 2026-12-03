@@ -380,6 +380,24 @@ button{touch-action:manipulation}
 /* uzak sayfanın yan boşlukları düz siyah delik yerine koyu cam */
 .rv{background:radial-gradient(120% 100% at 50% 50%,#10131c,#05060a)}
 @media(prefers-reduced-motion:reduce){.win{animation:none}}
+
+/* v8: cam saydamlık · ince havada dock · sade imleç · ortam geçişi */
+.win:not(.br):not(.isdock){background:linear-gradient(160deg,#171a2bb8,#0a0c14c4) padding-box,var(--rim) border-box}
+.win.br .body{background:linear-gradient(160deg,#101219cc,#07080ccc)}
+.rv{background:radial-gradient(120% 100% at 50% 50%,#10131c99,#05060acc)}
+.rv canvas.wp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rv.wpon img{opacity:0}
+.win.isdock{border-radius:999px;border:1px solid #ffffff2e;background:linear-gradient(#ffffff1c,#ffffff0a),#0d1018b8;box-shadow:0 calc(16px + var(--lift)*10px) 30px -10px #000c,inset 0 1px 0 #ffffff30}
+.win.isdock .dock{gap:1.1cqw;padding:.6cqw 2cqw}
+.win.isdock .chip{height:6.2cqw;font-size:max(9px,2.5cqw);padding:0 1.8cqw;opacity:.85}
+.dk,.dk:nth-of-type(n){width:6.4cqw;height:6.4cqw;min-width:0;border-radius:50%;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff26}
+.dk svg{width:60%;height:60%}
+.dk.hover{outline:2px solid #9fe8ff;transform:scale(1.15)}
+.win.isdock::after{width:16%;height:3px;bottom:-11px;opacity:.5}
+.c{width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #ffffffcc;background:#ffffff14;box-shadow:0 0 12px #fff6}
+.c.p{width:14px;height:14px;margin:-7px 0 0 -7px;border-color:#fff;background:#fff;box-shadow:0 0 18px #fff,0 0 40px #6fe0ffaa}
+.rip{border-width:2px;border-color:#9fe8ff}
+#env{animation:envIn .6s ease-out}@keyframes envIn{from{opacity:0}}
 </style>
 </head>
 <body>
@@ -511,7 +529,7 @@ const dk=(act,ic,t)=>`<button class="dk" data-act="${act}"><svg viewBox="0 0 24 
 const sc=(act,ic,t)=>`<button data-act="${act}"><svg viewBox="0 0 24 24">${SV[ic]}</svg><span>${t}</span></button>`;
 const clock=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const APPS={
- dock:{title:'',tb:false,nopill:true,dock:true,wm:1.6,ar:.1,x:.5,y:.9,s:1,html:()=>`<div class="dock"><div class="chip"><span class="clk">${clock()}</span><span>📶</span><span>🔋</span></div>
+ dock:{title:'',tb:false,nopill:true,dock:true,wm:1.6,ar:.08,x:.5,y:.9,s:1,html:()=>`<div class="dock"><div class="chip"><span class="clk">${clock()}</span><span>📶</span><span>🔋</span></div>
    ${dk('open:chrome','chrome','Chrome')}${dk('open:yt','yt','YouTube')}${dk('open:play','play','Play Store')}${dk('open:kb','kb','Klavye')}${dk('open:env','env','Ortam')}${dk('open:apps','apps','Uygulamalar')}${dk('open:cfg','cog','Ayarlar')}<div class="pill"><i></i></div></div>`},
  chrome:{title:'Yeni sekme',type:'rb',browser:'duckduckgo.com',fav:'#4285f4',wm:1.5,ar:.58,x:.5,y:.5,s:1,html:()=>`
    <div class="rbt"><div class="q empty" data-act="focus">Adres / ara…</div><button data-act="rgo">Git</button><button data-act="rkb" id="rkb">⌨ Sayfa</button><button data-act="rzo">🔍−</button><button data-act="rzi">🔍+</button></div>
@@ -552,7 +570,8 @@ const tgl=(t,k,on)=>`<button class="${on?'on':''}" data-act="cfg:${k}">${t}: ${o
 const cfgHtml=()=>tgl('İşaret parmağı modu','point',CV.point)+stepRow('Işın uzunluğu','rayl',CV.rayl)+stepRow('Tıklama hassasiyeti','push',CV.push)+stepRow('El rengi','hcol',CV.hcol)+stepRow('Pinch kolaylığı','pinch',CV.pinch)+stepRow('El yumuşatma','smooth',CV.smooth)+stepRow('Göz mesafesi','disp',CV.disp)+stepRow('Baş hızı','fov',CV.fov)+tgl('Çift ekran','stereo',CV.stereo)+tgl('Ses','snd',CV.snd)+tgl('El iskeleti','hand',showHand)+tgl('Titreşim','hap',HAP)+tgl('Avuçla getir','palm',CV.palm)+tgl('Sesli komut','voice',CV.voice)+fxb('Dokun = tıkla','tap',FX.tap)+fxb('Pencere saydamlığı','wo',[100,85,70,55][FX.wo]+'%')+`<button data-act="cfg:cal">🎯 Pinch kalibrasyonu</button><button data-act="cfg:photo">📸 Fotoğraf çek</button><button data-act="cfg:ql">Tarayıcı kalitesi: ${QN[QL]}</button><button data-act="arrange">▤ Pencereleri diz</button><button data-act="reset">↺ Her şeyi sıfırla</button>`;
 const ambHtml=()=>[['rain','🌧 Yağmur'],['sea','🌊 Okyanus'],['wind','💨 Rüzgâr'],['white','⚪ Beyaz gürültü'],['brown','🟤 Kahverengi gürültü'],['off','⏹ Kapat']].map(([k,t])=>`<button data-act="amb:${k}" class="${CV.amb===k?'on':''}">${t}</button>`).join('');
 function cfgRender(){for(const w of wins){const l=w.el.querySelector('.list');if(!l)continue;if(w.key==='cfg')l.innerHTML=cfgHtml();else if(w.key==='amb')l.innerHTML=ambHtml()}}
-function arrange(){const o=wins.filter(w=>w.key!=='dock'&&w.key!=='kb'),n=o.length;o.forEach((w,i)=>{w.pin=false;w.x=OX+.5+(i-(n-1)/2)*.92/n;w.y=OY+.42;w.s=clamp(.92/n/(baseW()*w.a.wm/innerWidth),.4,1.2);layout(w)})}
+function arrange(){const o=wins.filter(w=>w.key!=='dock'&&w.key!=='kb'),n=o.length;const dk=wins.find(w=>w.key==='dock');if(dk){dk.pin=false;dk.x=OX+.5;dk.y=OY+.9;place(dk)}
+  o.forEach((w,i)=>{w.pin=false;w.x=OX+.5+(i-(n-1)/2)*.92/n;w.y=OY+.42;w.s=clamp(.92/n/(baseW()*w.a.wm/innerWidth),.4,1.2);layout(w)})}
 const CITIES={'İstanbul':[41.01,28.98],'Ankara':[39.93,32.86],'İzmir':[38.42,27.14],'Bursa':[40.19,29.06],'Antalya':[36.9,30.7],'Trabzon':[41,39.72]};
 const WC=c=>c===0?'☀️ Açık':c<4?'⛅ Parçalı bulutlu':c<50?'🌫 Sisli':c<70?'🌧 Yağmurlu':c<80?'❄️ Karlı':c<90?'🌦 Sağanak':'⛈ Fırtına';
 async function wx(w,c){const o=w.el.querySelector('.wxo');o.textContent='Yükleniyor…';try{const [la,lo]=CITIES[c],j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&timezone=auto`)).json(),k=j.current;o.innerHTML=`<div class="big">${Math.round(k.temperature_2m)}°</div><div>${c} · ${WC(k.weather_code)}</div><small>Hissedilen ${Math.round(k.apparent_temperature)}° · Rüzgâr ${Math.round(k.wind_speed_10m)} km/sa</small>`}catch(e){o.textContent='Bağlantı hatası'}}
@@ -574,7 +593,7 @@ let MONO=false;
 const baseW=()=>MONO?Math.min(innerWidth*.34,innerHeight*.95):Math.min(innerWidth*.62,innerHeight*.95);
 let OX=0,OY=0,DEPTH=true,HFOV=62;
 /* Silindirik yerleşim: yan pencereler kullanıcıya döner. İşaretçi eşlemesi (uzak tarayıcı, çizim) düz kalır. */
-function place(w){const W=innerWidth,H=innerHeight,nx=w.x-OX,ny=w.y-OY,flat=w.a.browser||w.key==='draw',st=w.el.style;
+function place(w){const W=innerWidth,H=innerHeight,nx=w.x-OX,ny=w.y-OY,flat=w.key==='draw',st=w.el.style;
   st.left=nx*W+'px';st.top=ny*H+'px';
   st.setProperty('--ry',(flat?0:Math.round(clamp((.5-nx)*HFOV*.9,-30,30)*4)/4)+'deg');
   st.setProperty('--rx',(flat?0:Math.round(clamp((ny-.5)*12,-6,6)*4)/4)+'deg')}
@@ -707,7 +726,7 @@ function envPos(){const W=innerWidth,H=innerHeight,k=W/HFOV,d=MONO?0:clamp(CV.di
   envGi.style.transform='translate3d('+(wr(-ENVYAW*k*.9,64)+sh(.45))+'px,0,0)';
   for(const l of envLm){const a=((l.az-ENVYAW)%360+540)%360-180;
     l.e.style.transform='translate3d('+(W/2+a*k+sh(l.f))+'px,'+(hy-l.el*k)+'px,0) translate(-50%,'+(l.b?-100:-50)+'%)'}}
-function setEnv(n){
+function setEnv(n){envEl.style.animation='none';void envEl.offsetWidth;envEl.style.animation='';
   curEnv=n;envEl.style.backgroundImage='';
   document.querySelectorAll('[data-act^="env:"]').forEach(b=>b.classList.toggle('on',b.dataset.act==='env:'+n));
   if(!PHOTOS[n]){envEl.className=n==='real'?'':n;envPos();return}
@@ -724,11 +743,31 @@ const sfx=k=>{if(EYE==='L')try{parent.postMessage({type:'sfx',k},'*')}catch(_){}
 const PHOTOS={venice:['🌅 Venedik · gün batımı','venice_sunset'],san:['🏛 Piazza San Marco','piazza_san_marco'],noga:['🌄 Noga · gündoğumu','noga'],glass:['🏢 Cam geçit · iç mekân','glass_passage'],hall:['🎼 Konser salonu','music_hall_02']};
 const rsend=m=>{if(EYE==='L')try{parent.postMessage({type:'rb',m},'*')}catch(_){}};
 function rgo(w){const q=w.q.trim();if(!q)return;rsend({t:'nav',q});w.q='';renderQ(w)}
-function rmap(rv,x,y){[x,y]=ept(rv.closest('.win'),x,y);const r=rv.getBoundingClientRect(),im=rv.querySelector('img');
-  const iw=im.naturalWidth||1100,ih=im.naturalHeight||620,k=Math.min(r.width/iw,r.height/ih);
-  const ox=r.left+(r.width-iw*k)/2,oy=r.top+(r.height-ih*k)/2;
-  return {x:Math.max(0,Math.min(iw,(x-ox)/k)),y:Math.max(0,Math.min(ih,(y-oy)/k))}}
-function rframe(u){document.querySelectorAll('.rv').forEach(v=>{const st=v.querySelector('.st');if(st)st.remove();v.querySelector('img').src=u})}
+const CURV=.07; /* ekran kenarları merkezden %7 daha yüksek: silindirik yay */
+function warp(v){const im=v.querySelector('img'),cv=v._wp;if(!cv||!im.naturalWidth)return;
+  const W=v.clientWidth,H=v.clientHeight;if(!W||!H)return;
+  const d=Math.min(devicePixelRatio||1,1.5),cw=Math.round(W*d),ch=Math.round(H*d);
+  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
+  const g=cv.getContext('2d'),iw=im.naturalWidth,ih=im.naturalHeight,k=Math.min(cw/iw,ch/ih),dw=iw*k,dh=ih*k,ox=(cw-dw)/2,N=32;
+  g.clearRect(0,0,cw,ch);
+  for(let i=0;i<N;i++){const u=((i+.5)/N)*2-1,hh=dh*(1+CURV*u*u)/(1+CURV);g.drawImage(im,i*iw/N,0,iw/N,ih,ox+i*dw/N,ch/2-hh/2,dw/N+.6,hh)}
+  v.classList.add('wpon')}
+/* ekran noktasını .rv yerel pikseline çevirir: pencere dönük/perspektifli olsa da doğru (4 köşe işaretinden homografi) */
+function rvLocal(rv,x,y){const W=rv.clientWidth,H=rv.clientHeight;
+  if(!rv._mk)rv._mk=[[0,0],[100,0],[100,100],[0,100]].map(([a,b])=>{const e=document.createElement('i');e.style.cssText='position:absolute;width:0;height:0;pointer-events:none;left:'+a+'%;top:'+b+'%';rv.append(e);return e});
+  const q=rv._mk.map(e=>{const r=e.getBoundingClientRect();return[r.left,r.top]}),[p0,p1,p2,p3]=q;
+  const dx1=p1[0]-p2[0],dx2=p3[0]-p2[0],dx3=p0[0]-p1[0]+p2[0]-p3[0],dy1=p1[1]-p2[1],dy2=p3[1]-p2[1],dy3=p0[1]-p1[1]+p2[1]-p3[1];
+  const den=dx1*dy2-dx2*dy1||1,g=(dx3*dy2-dx2*dy3)/den,h=(dx1*dy3-dx3*dy1)/den;
+  const a=p1[0]-p0[0]+g*p1[0],b=p3[0]-p0[0]+h*p3[0],c=p0[0],d=p1[1]-p0[1]+g*p1[1],e=p3[1]-p0[1]+h*p3[1],f=p0[1];
+  const A=e-f*h,B=c*h-b,C=b*f-c*e,D=f*g-d,E=a-c*g,F=c*d-a*f,G=d*h-e*g,Hh=b*g-a*h,I=a*e-b*d,w=G*x+Hh*y+I||1;
+  return[(A*x+B*y+C)/w*W,(D*x+E*y+F)/w*H]}
+function rmap(rv,x,y){[x,y]=ept(rv.closest('.win'),x,y);const im=rv.querySelector('img'),W=rv.clientWidth,H=rv.clientHeight,[lx,ly]=rvLocal(rv,x,y);
+  const iw=im.naturalWidth||1100,ih=im.naturalHeight||620,k=Math.min(W/iw,H/ih),ox=(W-iw*k)/2,oy=(H-ih*k)/2;
+  const u=clamp(((lx-ox)/(iw*k))*2-1,-1,1),s=(1+CURV*u*u)/(1+CURV),yy=H/2+(ly-H/2)/s;
+  return {x:clamp((lx-ox)/k,0,iw),y:clamp((yy-oy)/k,0,ih)}}
+function rframe(u){document.querySelectorAll('.rv').forEach(v=>{const st=v.querySelector('.st');if(st)st.remove();const im=v.querySelector('img');
+  if(!v._wp){const c=document.createElement('canvas');c.className='wp';v.append(c);v._wp=c;im.onload=()=>warp(v);try{new ResizeObserver(()=>warp(v)).observe(v)}catch(_){}}
+  im.src=u})}
 function rmeta(m){for(const w of wins)if(w.type==='rb'){
   if(m.status){const st=w.el.querySelector('.rv .st');if(st)st.textContent=m.status}
   if(m.url){setAdr(w,m.url.replace(/^https?:\/\//,''));const t=w.el.querySelector('.tab span');if(t)t.textContent=m.title||m.url}}}
@@ -844,16 +883,14 @@ function drawHands(hs){
   for(const h of hs){
     if(!h.pts)continue;const P=h.pts;
     hx.beginPath();for(const [a,b] of CONN){hx.moveTo(P[a][0],P[a][1]);hx.lineTo(P[b][0],P[b][1])}
-    hx.strokeStyle=HC+'33';hx.lineWidth=7;hx.stroke();
-    hx.strokeStyle=h.pinch?HC:HC+'bb';hx.lineWidth=2.2;hx.stroke();
-    hx.fillStyle=HC;
-    P.forEach((p,i)=>{hx.beginPath();hx.arc(p[0],p[1],(i===4||i===8||i===12||i===16||i===20)?4.5:3,0,7);hx.fill()});
+    hx.strokeStyle=h.pinch?HC:HC+'88';hx.lineWidth=1.6;hx.stroke();
+    hx.fillStyle=HC+'cc';
+    P.forEach((p,i)=>{if(i===0||i===4||i===8||i===12||i===16||i===20){hx.beginPath();hx.arc(p[0],p[1],i===8||i===4?3.6:2.6,0,7);hx.fill()}});
     if(h.pt){
       const a=P[8],b=h.hit&&h.hq?h.hq:[h.x,h.y];
       hx.globalCompositeOperation='lighter';
-      for(const [w,al] of [[18,'22'],[10,'55'],[3.5,'ff']]){hx.strokeStyle=HC+al;hx.lineWidth=w;hx.beginPath();hx.moveTo(a[0],a[1]);hx.lineTo(b[0],b[1]);hx.stroke()}
-      hx.fillStyle=HC+'55';hx.beginPath();hx.arc(b[0],b[1],h.pinch?20:14,0,7);hx.fill();
-      hx.fillStyle=h.pinch?'#fff':HC;hx.beginPath();hx.arc(b[0],b[1],h.pinch?9:5,0,7);hx.fill();
+      {const g=hx.createLinearGradient(a[0],a[1],b[0],b[1]);g.addColorStop(0,HC+'00');g.addColorStop(.35,HC+'66');g.addColorStop(1,HC+'e6');hx.lineWidth=h.pinch?3.2:2.4;hx.strokeStyle=g;hx.beginPath();hx.moveTo(a[0],a[1]);hx.lineTo(b[0],b[1]);hx.stroke()}
+            hx.fillStyle=h.pinch?'#fff':HC;hx.beginPath();hx.arc(b[0],b[1],h.pinch?7:4,0,7);hx.fill();
       if(h.hit){/* ışın pencereye değdi: parlama + nabız halkası */
         const t=(performance.now()%1000)/1000,g=hx.createRadialGradient(b[0],b[1],0,b[0],b[1],44);
         g.addColorStop(0,HC+'88');g.addColorStop(.4,HC+'30');g.addColorStop(1,HC+'00');
