@@ -21,7 +21,7 @@ const PORT = +env.PORT || 3000, TOKEN = env.TOKEN || '';
 const W = +env.WIDTH || 960, H = +env.HEIGHT || 576;
 const SEARCH = env.SEARCH || 'https://duckduckgo.com/?q=', HOME = env.HOME_URL || 'https://duckduckgo.com';
 const MAX_SESSIONS = +env.MAX_SESSIONS || 3, IDLE_MS = (+env.IDLE_MIN || 20) * 60000;
-const KEY = env.ANTHROPIC_API_KEY || '', MODEL = env.AI_MODEL || 'claude-haiku-5-5';
+const KEY = env.ANTHROPIC_API_KEY || '', MODEL = env.AI_MODEL || 'claude-haiku-5-5', MODELS = [...new Set([MODEL, 'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-haiku-4-5'])];
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const INDEX = path.join(__dirname, 'index.html');
 const HDR = { 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
@@ -102,15 +102,20 @@ const SYS_SUM = 'Sen AirZenkri VR asistanısın. Verilen sayfa metnini Türkçe,
 
 async function llm(system, messages, key = KEY, max = 700) {
   if (!key) return null;
+  let last = 'AI';
+  for (const model of MODELS) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: MODEL, max_tokens: max, system, messages }),
+    body: JSON.stringify({ model, max_tokens: max, system, messages }),
     signal: AbortSignal.timeout(25000),
   });
+  if (r.status === 404 || r.status === 400) { last = 'AI model ' + model; continue; }   // geçersiz model: sıradakini dene
   if (!r.ok) throw new Error('AI ' + r.status);
   const j = await r.json();
   return (j.content || []).map(c => c.text || '').join('').trim();
+  }
+  throw new Error(last);
 }
 
 // API anahtarı yoksa yerel özet: sık geçen kelimelere göre en önemli cümleler
@@ -122,27 +127,45 @@ function localSummary(text, n = 5) {
 }
 
 // Doğal dil komutu → niyet. Tarayıcı niyetlerini sunucu çalıştırır, VR niyetlerini istemci uygular.
-function route(text) {
-  const t = String(text || '').toLocaleLowerCase('tr').replace(/['’"]/g, '').replace(/\s+/g, ' ').trim(), L = '[a-zçğıöşü]*';
+const clean = s => String(s || '').slice(0, 400).toLocaleLowerCase('tr').replace(/['’"`´]/g, '').replace(/[.!?…]+\s*$/g, '').replace(/\s+/g, ' ').trim();
+function route1(raw) {
+  const t = clean(raw), W = '[a-zçğıöşü]*', V = '(?: (?:a[cç]|ara|arat|oynat|[cç]al|izle|g[oö]ster|git))?$', has = r => r.test(t);
   let m;
-  if (new RegExp('^youtube' + L + '( aç| git)?$').test(t)) return { do: 'nav', q: 'https://www.youtube.com' };
-  if ((m = t.match(new RegExp('^youtube' + L + ' (.+?)( aç| ara| oynat| çal| izle)?$')))) return { do: 'nav', q: YT + encodeURIComponent(m[1]) };
-  if ((m = t.match(new RegExp('^(?:google|gugıl)' + L + ' (.+?)( ara| arat| aç)?$'))))
+  if (!t) return { do: 'say', say: 'Seni duyamadım, tekrar söyler misin?' };
+  if (new RegExp('^(?:l[uü]tfen )?youtube' + W + '(?: (?:a[cç]|git))?$').test(t)) return { do: 'nav', q: 'https://www.youtube.com' };
+  if ((m = t.match(new RegExp('^(?:l[uü]tfen )?youtube' + W + ' (.+?)' + V)))) return { do: 'nav', q: YT + encodeURIComponent(m[1]) };
+  if ((m = t.match(new RegExp('^(?:l[uü]tfen )?(?:google|gugıl)' + W + ' (.+?)' + V))))
     return /^(arama yap|arama|ara)$/.test(m[1]) ? { do: 'say', say: 'Ne aramamı istersin?', listen: true } : { do: 'nav', q: GG + encodeURIComponent(m[1]) };
-  if (/özet/.test(t)) return { do: 'summarize', speak: /sesli|oku/.test(t) };
-  if (/^(geri|geri git|önceki sayfa)$/.test(t)) return { do: 'back' };
-  if (/yenile|tekrar yükle/.test(t)) return { do: 'reload' };
-  if (/yakınlaştır|büyüt/.test(t)) return { do: 'zoom', d: .15 };
-  if (/uzaklaştır|küçült/.test(t)) return { do: 'zoom', d: -.15 };
-  if (/(aşağı|yukarı)/.test(t) && /kaydır|in$|git/.test(t)) return { do: 'wheel', dy: /yukarı/.test(t) ? -300 : 300 };
-  if (/pencere/.test(t) && /diz|düzenle|toparla/.test(t)) return { do: 'arrange' };
-  if (/pencere/.test(t) && /getir|öne/.test(t)) return { do: 'bring' };
-  if ((m = t.match(new RegExp('arka ?plan' + L + ' (.+?) yap$')))) return { do: 'env', v: m[1] };
-  if (/oyun/.test(t)) return { do: 'open', app: 'games' };
-  if (/ayar/.test(t)) return { do: 'open', app: 'settings' };
+  if (has(/[oö]zet|[oö]nemli noktalar|ana fikir/)) return { do: 'summarize', speak: has(/sesli|oku|s[oö]yle|anlat/) };
+  if (has(/oyun modu|oyuna ge[cç]/)) return { do: 'game' };
+  if (has(/odak mod|odaklan/)) return { do: 'layout', mode: 'focus' };
+  if (has(/yan yana/)) return { do: 'layout', mode: 'side' };
+  if (has(/sakin mod|k[ıi][sş] modu|sakinle[sş]/)) return { do: 'layout', mode: 'calm' };
+  if (has(/pencere|ekran/) && has(/d[ıi]z|d[uü]zenle|toparla|bana g[oö]re|hizala/)) return { do: 'arrange' };
+  if (has(/pencere/) && has(/getir|[oö]ne al|topla/)) return { do: 'bring' };
+  if (has(/k[ıi][sş] gece|karl[ıi] gece|gece mod|geceye ge[cç]/)) return { do: 'env', v: 'gece' };
+  if (has(/orman|g[uü]nd[uü]z|[cç]am/)) return { do: 'env', v: 'orman' };
+  if (has(/kamera|ger[cç]ek d[uü]nya|normale d[oö]n/)) return { do: 'env', v: 'kamera' };
+  if ((m = t.match(new RegExp('arka ?plan' + W + ' (.+?) yap$')))) return { do: 'env', v: m[1] };
+  if (has(/^(?:geri|geri git|[oö]nceki sayfa)$/)) return { do: 'back' };
+  if (has(/yenile|tekrar y[uü]kle/)) return { do: 'reload' };
+  if (has(/yak[ıi]nla[sş]t[ıi]r|b[uü]y[uü]t/)) return { do: 'zoom', d: .15 };
+  if (has(/uzakla[sş]t[ıi]r|k[uü][cç][uü]lt/)) return { do: 'zoom', d: -.15 };
+  if (has(/a[sş]a[gğ][ıi]|yukar[ıi]/) && has(/kayd[ıi]r|in$|git|[cç]ek/)) return { do: 'wheel', dy: has(/yukar[ıi]/) ? -300 : 300 };
+  if (has(/klavye/)) return { do: 'open', app: 'kb' };
+  if (has(/asistan|sohbet/)) return { do: 'open', app: 'assistant' };
+  if (has(/oyun/)) return { do: 'open', app: 'games' };
+  if (has(/ayar/)) return { do: 'open', app: 'settings' };
   if ((m = t.match(/^ara (.+)$|^(.+) (?:ara|arat)$/))) return { do: 'nav', q: m[1] || m[2] };
-  if ((m = t.match(/^(.+\.[a-z]{2,}) (?:aç|git)$/))) return { do: 'nav', q: m[1] };
-  return { do: 'search', q: String(text || '').slice(0, 300) };
+  if ((m = t.match(/^(.+\.[a-z]{2,}) (?:a[cç]|git)$/))) return { do: 'nav', q: m[1] };
+  if (t.length < 3) return { do: 'say', say: 'Tam anlayamadım. Dene: “Özetle”, “Pencereleri diz”, “Karlı gece”, “YouTube’da müzik aç”.' };
+  return { do: 'search', q: String(raw || '').slice(0, 300) };
+}
+// Zincirleme komut: "Kış gecesine geç ve YouTube'da müzik aç" → birden çok adım (yalnızca her parça anlaşılırsa bölünür)
+function route(text) {
+  const parts = clean(text).split(/\s+(?:ve|sonra|ard[ıi]ndan|daha sonra|ayr[ıi]ca)\s+|\s*[,;]\s*/).filter(Boolean);
+  if (parts.length > 1) { const steps = parts.map(route1); if (steps.every(s => s.do !== 'search' && s.do !== 'say')) return { do: 'multi', steps: steps.slice(0, 5) }; }
+  return route1(text);
 }
 
 // ---------- Çok oyunculu odalar ----------
@@ -200,7 +223,7 @@ wss.on('connection', ws => {
     if (m !== lastMeta) { lastMeta = m; ws.send(m); }
   };
   const pageText = async () => ((await page.evaluate(() => (document.body ? document.body.innerText : '')).catch(() => '')) || '').replace(/[ \t]+\n/g, '\n').slice(0, 14000);
-  const userKey = m => (typeof m.key === 'string' && m.key.length > 20 && m.key.length < 300 ? m.key : KEY);
+  const userKey = m => (typeof m.key === 'string' && /^sk-ant-[\w-]{20,250}$/.test(m.key) ? m.key : KEY);
 
   async function summarize(m) {
     send({ summary: { busy: true } });
@@ -233,11 +256,13 @@ wss.on('connection', ws => {
     summarize: m => summarize(m),
     cmd: async m => {
       const it = route(m.text);
-      try {
-        if (it.do === 'nav') await act.nav({ q: it.q });
-        else if (['back', 'reload', 'zoom', 'wheel'].includes(it.do)) await act[it.do](it);
-        else if (it.do === 'summarize') await summarize(it);
-      } catch (_) {}
+      for (const s of it.do === 'multi' ? it.steps : [it]) {
+        try {
+          if (s.do === 'nav') await act.nav({ q: s.q });
+          else if (['back', 'reload', 'zoom', 'wheel'].includes(s.do)) await act[s.do](s);
+          else if (s.do === 'summarize') await summarize(s);
+        } catch (_) {}
+      }
       send({ cmd: it });
     },
     ask: async m => {
