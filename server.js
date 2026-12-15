@@ -142,6 +142,7 @@ function route1(raw) {
   if (has(/yan yana/)) return { do: 'layout', mode: 'side' };
   if (has(/sakin mod|k[ıi][sş] modu|sakinle[sş]/)) return { do: 'layout', mode: 'calm' };
   if (has(/pencere|ekran/) && has(/d[ıi]z|d[uü]zenle|toparla|bana g[oö]re|hizala/)) return { do: 'arrange' };
+  if (has(/men[uü]|dock|alt [cç]ubuk|klavye/) && has(/getir|[cç]a[gğ][ıi]r|yan[ıi]ma|[oö]ne al/)) return { do: 'summon', what: has(/klavye/) && has(/men[uü]|dock|alt [cç]ubuk/) ? 'both' : has(/klavye/) ? 'kb' : 'dock' };
   if (has(/pencere/) && has(/getir|[oö]ne al|topla/)) return { do: 'bring' };
   if (has(/k[ıi][sş] gece|karl[ıi] gece|gece mod|geceye ge[cç]/)) return { do: 'env', v: 'gece' };
   if (has(/orman|g[uü]nd[uü]z|[cç]am/)) return { do: 'env', v: 'orman' };
@@ -149,6 +150,7 @@ function route1(raw) {
   if ((m = t.match(new RegExp('arka ?plan' + W + ' (.+?) yap$')))) return { do: 'env', v: m[1] };
   if (has(/^(?:geri|geri git|[oö]nceki sayfa)$/)) return { do: 'back' };
   if (has(/yenile|tekrar y[uü]kle/)) return { do: 'reload' };
+  if (has(/taray[ıi]c[ıi]|pencere|asistan|oyunlar/) && has(/b[uü]y[uü]t|k[uü][cç][uü]lt/)) return { do: 'resize', t: has(/taray[ıi]c[ıi]/) ? 'browser' : has(/asistan/) ? 'assistant' : has(/oyun/) ? 'games' : 'focus', k: has(/b[uü]y[uü]t/) ? 1.25 : .8 };
   if (has(/yak[ıi]nla[sş]t[ıi]r|b[uü]y[uü]t/)) return { do: 'zoom', d: .15 };
   if (has(/uzakla[sş]t[ıi]r|k[uü][cç][uü]lt/)) return { do: 'zoom', d: -.15 };
   if (has(/a[sş]a[gğ][ıi]|yukar[ıi]/) && has(/kayd[ıi]r|in$|git|[cç]ek/)) return { do: 'wheel', dy: has(/yukar[ıi]/) ? -300 : 300 };
