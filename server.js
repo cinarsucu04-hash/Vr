@@ -27,18 +27,20 @@ const INDEX = path.join(__dirname, 'index.html');
 const HDR = { 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
 
 // Kalite basamakları (jpeg kalitesi, her n. kare). Otomatik mod bunlar arasında gezer.
-const LEVELS = [{ q: 30, n: 6 }, { q: 38, n: 4 }, { q: 46, n: 3 }, { q: 58, n: 2 }, { q: 70, n: 1 }];
-const FIXED = { low: 1, mid: 3, high: 4 }, GAME = { q: 42, n: 1 };
+const LEVELS = [{ q: 55, n: 4 }, { q: 64, n: 3 }, { q: 72, n: 2 }, { q: 80, n: 2 }, { q: 88, n: 1 }];   // keskin görüntü: varsayılan seviye 2 = q72, her 2. kare
+const FIXED = { low: 1, mid: 3, high: 4 }, GAME = { q: 68, n: 1 };
 const YT = 'https://www.youtube.com/results?search_query=', GG = 'https://www.google.com/search?q=';
 const BTN = ['left', 'middle', 'right'];
 
 const GAMES = [
-  { id: 'lichess', title: 'Lichess Satranç', kind: 'online', url: 'https://lichess.org', desc: 'Dünyadan rakiplerle satranç' },
-  { id: 'skribbl', title: 'Skribbl.io', kind: 'online', url: 'https://skribbl.io', desc: 'Çizim tahmin oyunu, arkadaşlarla' },
-  { id: 'slither', title: 'Slither.io', kind: 'online', url: 'https://slither.io', desc: 'Çok oyunculu yılan oyunu' },
-  { id: 'agar', title: 'Agar.io', kind: 'online', url: 'https://agar.io', desc: 'Hücre büyütme oyunu' },
-  { id: '2048', title: '2048', kind: 'web', url: 'https://play2048.co', desc: 'Sakin sayı bulmacası' },
-  { id: 'xox', title: 'XOX', kind: 'web', url: 'https://playtictactoe.org', desc: 'Hızlı XOX' },
+{id:'roblox',title:'Roblox',kind:'online',cat:'Çok oyunculu',pc:'roblox',url:'https://www.roblox.com',mp:'Multiplayer · VR El + Yürüme',tip:'Yürü: yerinde adım at. Kamera: başını çevir. Zıpla: elini hızla yukarı kaldır.',note:'Roblox oyunları Roblox Player ister; uzak tarayıcıda çoğu oyun açılmayabilir.'},
+{id:'gilla',title:'Gilla (Gorilla Tag tarzı)',kind:'online',cat:'El hareketi',pc:'gilla',url:'https://krunker.io',mp:'Arkadaşla Oda · VR El',tip:'Elini aşağı-geri it: ileri atılır ve zıplarsın. Parkur modlarında dene.',note:'Gorilla Tag tarayıcıda yok; bu mod el itişini hareket tuşlarına çevirir.'},
+{id:'krunker',title:'Krunker Arena',kind:'online',cat:'Çok oyunculu FPS',pc:'arena',url:'https://krunker.io',mp:'Multiplayer · VR El + Yürüme',tip:'Yerinde yürü, elini yukarı kaldırarak zıpla, pinch ile ateş et.',note:'Fare bakışı oyun içi ayarlara bağlı; ilk girişte tıklayıp odağı al.'},
+{id:'skribbl',title:'Skribbl.io',kind:'online',cat:'Arkadaşla Oda',pc:'io',url:'https://skribbl.io',mp:'Multiplayer · Oda kodu',tip:'Elinle çiz (pinch basılı tut), harf ipuçlarını izle.'},
+{id:'gartic',title:'Gartic Phone',kind:'online',cat:'Arkadaşla Oda',pc:'web',url:'https://garticphone.com',mp:'Multiplayer · Oda',tip:'Çizim ve yazı turlarında sırayı kaçırma, kısa betimle.'},
+{id:'slither',title:'Slither.io',kind:'online',cat:'Çok oyunculu',pc:'io',url:'https://slither.io',mp:'Multiplayer',tip:'Elini yönlendir: yılan imleci izler, pinch basılı tutarak hızlan.'},
+{id:'agar',title:'Agar.io',kind:'online',cat:'Çok oyunculu',pc:'io',url:'https://agar.io',mp:'Multiplayer',tip:'İmleci küçük hücrelere sür; büyük olanlardan uzak dur.'},
+{id:'lichess',title:'Lichess Satranç',kind:'online',cat:'Çok oyunculu',pc:'web',url:'https://lichess.org',mp:'Multiplayer · Arkadaşla Oda',tip:'Merkezi kontrol et, vezirini erken çıkarma.'}
 ];
 
 const num = (v, lo, hi, d = 0) => Number.isFinite(+v) && v !== null && v !== '' ? Math.min(hi, Math.max(lo, +v)) : d;
@@ -137,6 +139,9 @@ function route1(raw) {
   if ((m = t.match(new RegExp('^(?:l[uü]tfen )?(?:google|gugıl)' + W + ' (.+?)' + V))))
     return /^(arama yap|arama|ara)$/.test(m[1]) ? { do: 'say', say: 'Ne aramamı istersin?', listen: true } : { do: 'nav', q: GG + encodeURIComponent(m[1]) };
   if (has(/[oö]zet|[oö]nemli noktalar|ana fikir/)) return { do: 'summarize', speak: has(/sesli|oku|s[oö]yle|anlat/) };
+  const gm = t.match(/roblox|gilla|gorilla|krunker|slither|agar|skribbl|lichess|gartic/);
+  if (gm && has(/a[cç]|oyna|ba[sş]lat|gir|gel/)) return { do: 'game', g: gm[0] === 'gorilla' ? 'gilla' : gm[0] };
+  if (has(/merkez/) && has(/s[ıi]f[ıi]rla|ortala|hizala/)) return { do: 'recenter' };
   if (has(/oyun modu|oyuna ge[cç]/)) return { do: 'game' };
   if (has(/odak mod|odaklan/)) return { do: 'layout', mode: 'focus' };
   if (has(/yan yana/)) return { do: 'layout', mode: 'side' };
@@ -170,28 +175,36 @@ function route(text) {
   return route1(text);
 }
 
-// ---------- Çok oyunculu odalar ----------
-const rooms = new Map();
+// ---------- Çok oyunculu odalar (kısa kod, oyuncu listesi, durum senkronu) ----------
+const rooms = new Map(), CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const roster = id => [...(rooms.get(id) || [])].map(c => ({ id: c.pid, nick: c.nick || c.pid, st: c.st || 'hazır' }));
 const bc = (id, o, except) => { const s = JSON.stringify(o); (rooms.get(id) || []).forEach(c => c !== except && c.readyState === 1 && c.send(s)); };
+const peers = id => bc(id, { room: { op: 'peers', id, n: (rooms.get(id) || []).size, list: roster(id) } });
 const leave = ws => {
   const id = ws.room; if (!id) return;
   ws.room = null;
   const s = rooms.get(id); if (!s) return;
   s.delete(ws);
-  if (!s.size) rooms.delete(id); else bc(id, { room: { op: 'peers', id, n: s.size } });
+  if (!s.size) rooms.delete(id); else peers(id);
 };
+const cleanText = (v, n) => String(v ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '').slice(0, n);
 const roomOp = (ws, m) => {
+  const reply = o => ws.readyState === 1 && ws.send(JSON.stringify({ room: o }));
   if (m.op === 'leave') return leave(ws);
-  const id = String(m.id ?? '').replace(/[^\w-]/g, '').slice(0, 24);
-  if (!id) return;
-  if (m.op === 'join') {
+  if (m.op === 'state') { ws.st = cleanText(m.st, 16) || 'hazır'; if (ws.room) peers(ws.room); return; }
+  if (m.op === 'create' || m.op === 'join') {
+    let id;
+    if (m.op === 'create') { do { id = Array.from({ length: 5 }, () => CODE[crypto.randomInt(CODE.length)]).join(''); } while (rooms.has(id)); }
+    else id = String(m.id ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    if (!id) return;
+    if (m.op === 'join' && !rooms.has(id)) return reply({ op: 'none', id });
+    if (rooms.get(id) && rooms.get(id).size >= 8 && ws.room !== id) return reply({ op: 'full', id });
     leave(ws);
+    ws.nick = cleanText(m.nick, 14) || ws.pid; ws.st = 'hazır';
     if (!rooms.has(id)) rooms.set(id, new Set());
-    const s = rooms.get(id);
-    if (s.size >= 8) return ws.readyState === 1 && ws.send(JSON.stringify({ room: { op: 'full', id } }));
-    s.add(ws); ws.room = id;
-    bc(id, { room: { op: 'peers', id, n: s.size, you: ws.pid } });
-  } else if (m.op === 'say' && ws.room === id && JSON.stringify(m.d ?? null).length <= 1024) bc(id, { room: { op: 'say', id, from: ws.pid, d: m.d } }, ws);
+    rooms.get(id).add(ws); ws.room = id;
+    reply({ op: 'joined', id, you: ws.pid }); peers(id);
+  } else if (m.op === 'say' && ws.room && JSON.stringify(m.d ?? null).length <= 1024) bc(ws.room, { room: { op: 'say', id: ws.room, from: ws.pid, d: m.d } }, ws);
 };
 
 // ---------- Oturum ----------
