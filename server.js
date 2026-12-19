@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
 
 const env = process.env;
 const PORT = +env.PORT || 3000, TOKEN = env.TOKEN || '';
-const W = +env.WIDTH || 1280, H = +env.HEIGHT || 720;
+const W = +env.WIDTH || 1152, H = +env.HEIGHT || 648;
 const SEARCH = env.SEARCH || 'https://duckduckgo.com/?q=', HOME = env.HOME_URL || 'https://duckduckgo.com';
 const MAX_SESSIONS = +env.MAX_SESSIONS || 20, IDLE_MS = (+env.IDLE_MIN || 20) * 60000;
 const KEY = env.ANTHROPIC_API_KEY || '', MODEL = env.AI_MODEL || 'claude-haiku-5-5', MODELS = [...new Set([MODEL, 'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-haiku-4-5'])];
@@ -27,8 +27,14 @@ const INDEX = path.join(__dirname, 'index.html');
 const HDR = { 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
 
 // Kalite basamakları (jpeg kalitesi, her n. kare). Otomatik mod bunlar arasında gezer.
-const LEVELS = [{ q: 62, n: 4 }, { q: 68, n: 3 }, { q: 76, n: 2 }, { q: 82, n: 2 }, { q: 88, n: 1 }];   // varsayılan seviye 2 = q76, her 2. kare
+const LEVELS = [{ q: 56, n: 4 }, { q: 62, n: 3 }, { q: 70, n: 2 }, { q: 78, n: 2 }, { q: 84, n: 1 }];   // kasmayan denge: varsayılan seviye 2 = q70, her 2. kare
 const FIXED = { low: 1, mid: 3, high: 4 }, GAME = { q: 72, n: 1 };
+// Cihaz profilleri (istemci bildirir): lo/hi = LEVELS aralığı, st = başlangıç, s = akış çözünürlük ölçeği, buf = kuyruk eşiği
+const PROF = {
+  lite: { lo: 0, hi: 2, st: 1, s: .67, buf: 60000, game: { q: 56, n: 2 } },
+  balanced: { lo: 1, hi: 3, st: 2, s: .85, buf: 60000, game: { q: 64, n: 1 } },
+  high: { lo: 2, hi: 4, st: 3, s: 1, buf: 80000, game: { q: 72, n: 1 } },
+};
 const YT = 'https://www.youtube.com/results?search_query=', GG = 'https://www.google.com/search?q=';
 const BTN = ['left', 'middle', 'right'];
 
@@ -56,8 +62,11 @@ const toUrl = q => {
 };
 
 // ---------- HTTP ----------
-let ix = { m: 0, raw: null, gz: null };
+let ix = { m: 0, raw: null, gz: null }, ixT = 0;
 const getIndex = () => {
+  const t0 = Date.now();
+  if (ix.raw && t0 - ixT < 5000) return ix;   // kısa önbellek: her istekte statSync yok
+  ixT = t0;
   const m = fs.statSync(INDEX).mtimeMs;
   if (m !== ix.m) { const raw = fs.readFileSync(INDEX); ix = { m, raw, gz: zlib.gzipSync(raw, { level: 9 }) }; }
   return ix;
@@ -226,16 +235,16 @@ wss.on('connection', ws => {
   if (ws._socket) ws._socket.setNoDelay(true);
 
   let ctx, page, cdp, mx = W / 2, my = H / 2, zoom = 1, wy = 0, wt = 0, lastMeta = '';
-  let level = 2, mode = 'auto', rtt = 0, sent = 0, drop = 0, good = 0, cast = Promise.resolve();
+  let prof = PROF.balanced, deg = 0, profSet = false, level = 2, mode = 'auto', rtt = 0, sent = 0, drop = 0, good = 0, cast = Promise.resolve();
   let idle = Date.now(), tok = 120, tl = Date.now();
   const timers = [];
 
   const applyZoom = () => page.evaluate(z => { document.documentElement.style.zoom = z; }, zoom).catch(() => {});
   const startCast = () => (cast = cast.then(async () => {
     if (!cdp) return;
-    const c = mode === 'game' ? GAME : LEVELS[mode === 'auto' ? level : FIXED[mode]];
+    const c = mode === 'game' ? prof.game : LEVELS[mode === 'auto' ? level : FIXED[mode]], sc = Math.max(.5, prof.s - deg * .08);
     await cdp.send('Page.stopScreencast').catch(() => {});
-    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: c.q, maxWidth: W, maxHeight: H, everyNthFrame: c.n }).catch(() => {});
+    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: c.q, maxWidth: Math.round(W * sc), maxHeight: Math.round(H * sc), everyNthFrame: c.n }).catch(() => {});
   }));
   const flush = async () => {
     const d = wy; wy = 0; wt = 0;
@@ -278,6 +287,11 @@ wss.on('connection', ws => {
     mm: m => { mx = num(m.x, 0, W, mx); my = num(m.y, 0, H, my); return page.mouse.move(mx, my); },
     md: m => page.mouse.down({ button: BTN[num(m.b, 0, 2) | 0] }),
     mu: m => page.mouse.up({ button: BTN[num(m.b, 0, 2) | 0] }),
+    prof: m => {   // istemci cihaz profili: akış aralığı, çözünürlük ve kuyruk eşiği bu oturum için ayarlanır
+      prof = PROF[m.p] || PROF.balanced; deg = num(m.deg, 0, 2) | 0;
+      level = profSet ? num(level, prof.lo, Math.max(prof.lo, prof.hi - deg), prof.st) : prof.st; profSet = true; good = 0;
+      return startCast();
+    },
     summarize: m => summarize(m),
     cmd: async m => {
       const it = route(m.text);
@@ -342,10 +356,11 @@ wss.on('connection', ws => {
     cdp = await ctx.newCDPSession(page);
     cdp.on('Page.screencastFrame', f => {
       const ack = () => cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
-      if (ws.readyState === 1 && ws.bufferedAmount < 140000) { ws.send(Buffer.from(f.data, 'base64'), { binary: true, compress: false }); sent++; ack(); }
-      else { drop++; setTimeout(ack, 80); }
+      if (ws.readyState === 1 && ws.bufferedAmount <= prof.buf) { ws.send(Buffer.from(f.data, 'base64'), { binary: true, compress: false }); sent++; ack(); }
+      else { drop++; setTimeout(ack, 40); }
     });
     startCast();
+    send({ view: { w: W, h: H } });
     page.on('domcontentloaded', applyZoom);
     page.on('framenavigated', f => { if (f === page.mainFrame()) meta(); });
     page.on('load', meta);
@@ -359,8 +374,8 @@ wss.on('connection', ws => {
       const okay = drop === 0 && rtt < 150 && buf < 20000;
       sent = drop = 0;
       if (mode !== 'auto') return;
-      if (bad && level > 0) { level--; good = 0; startCast(); send({ net: { level, rtt: Math.round(rtt) } }); }
-      else if (okay && ++good >= 4 && level < LEVELS.length - 1) { level++; good = 0; startCast(); send({ net: { level, rtt: Math.round(rtt) } }); }
+      if (bad && level > prof.lo) { level--; good = 0; startCast(); send({ net: { level, rtt: Math.round(rtt) } }); }
+      else if (okay && ++good >= 4 && level < Math.max(prof.lo, prof.hi - deg)) { level++; good = 0; startCast(); send({ net: { level, rtt: Math.round(rtt) } }); }
       else if (!okay) good = 0;
     }, 1000));
     timers.push(setInterval(() => {
